@@ -460,6 +460,10 @@ internal sealed class LocalControls
 					heroActions.OpenInventory.AddBinding(bindingSource);
 				}
 			}
+			if (controller)
+			{
+				AliasBackButton(heroActions);
+			}
 			MirrorQuickMap(heroActions);
 			heroActions.ClearInputState();
 			return heroActions;
@@ -473,6 +477,37 @@ internal sealed class LocalControls
 
 	// Vanilla puts the quick map on the same button as "pane left" (LB on a pad). Extra players had no
 	// QuickMap binding at all (Sanitize strips actions outside Actions()), so LB did nothing for them.
+	// The Back/Select button has a different name per controller backend (XInput: View, native Xbox
+	// 360: Back, PlayStation: Share, Switch: Minus). Bind whichever siblings the player isn't using
+	// elsewhere so "Back opens the inventory" works on any pad.
+	private static readonly InputControlType[] BackControls = new InputControlType[5]
+	{
+		InputControlType.Back,
+		InputControlType.View,
+		InputControlType.Select,
+		InputControlType.Share,
+		InputControlType.Minus
+	};
+
+	internal static void AliasBackButton(HeroActions a)
+	{
+		PlayerAction[] all = Actions(a);
+		foreach (PlayerAction action in all)
+		{
+			if (!action.UnfilteredBindings.Any((BindingSource b) => b is DeviceBindingSource d && BackControls.Contains(d.Control)))
+			{
+				continue;
+			}
+			foreach (InputControlType type in BackControls)
+			{
+				if (!all.Any((PlayerAction other) => other.UnfilteredBindings.Any((BindingSource b) => b is DeviceBindingSource d && d.Control == type)))
+				{
+					action.AddBinding(new DeviceBindingSource(type));
+				}
+			}
+		}
+	}
+
 	internal static void MirrorQuickMap(HeroActions a)
 	{
 		a.QuickMap.ClearBindings();

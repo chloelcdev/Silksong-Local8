@@ -454,7 +454,7 @@ internal sealed class PartyLobby : IDisposable
 			{
 				foreach (InputDevice device in backend.Devices)
 				{
-					if (AvailablePrimary(device) && !device.GetControl(InputControlType.Start).IsPressed && !PartyControllers.IsNeutral(device))
+					if (AvailablePrimary(device) && !StartControl(device, held: true) && !PartyControllers.IsNeutral(device))
 					{
 						automaticPrimary = device;
 						break;
@@ -563,6 +563,30 @@ internal sealed class PartyLobby : IDisposable
 		}
 	}
 
+	// XInput pads report Start as Menu (and Back as View); native profiles use Start; other pads use
+	// Options/Pause/Plus. Checking only Start meant press-Start-to-join never fired on Xbox pads.
+	private static readonly InputControlType[] StartControls = new InputControlType[5]
+	{
+		InputControlType.Start,
+		InputControlType.Menu,
+		InputControlType.Options,
+		InputControlType.Pause,
+		InputControlType.Plus
+	};
+
+	internal static bool StartControl(InputDevice device, bool held)
+	{
+		foreach (InputControlType type in StartControls)
+		{
+			InputControl control = device.GetControl(type);
+			if (control != null && (held ? control.IsPressed : control.WasPressed))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void PollControllerStarts()
 	{
 		if (!backend.MayReadStarts)
@@ -571,7 +595,7 @@ internal sealed class PartyLobby : IDisposable
 		}
 		foreach (InputDevice device in backend.Devices)
 		{
-			if (device.IsAttached && device.GetControl(InputControlType.Start).WasPressed)
+			if (device.IsAttached && StartControl(device, held: false))
 			{
 				try
 				{
