@@ -7076,6 +7076,18 @@ internal sealed class NativeHooks : IDisposable
 			}
 		}
 		Named(typeof(CameraController), "LateUpdate", "CameraPrefix", "CameraPostfix");
+		if (!planning && harmony != null)
+		{
+			// Added directly (not via Patch) so it still applies if a generic scan already claimed this method.
+			harmony.Patch(AccessTools.Method(typeof(HeroController), "CocoonBroken", new Type[2]
+			{
+				typeof(bool),
+				typeof(bool)
+			}), new HarmonyMethod(AccessTools.Method(typeof(PartyCocoon), "BrokenPrefix"))
+			{
+				priority = 800
+			});
+		}
 		array = new string[4] { "SnapTo", "SnapToY", "PositionToHero", "PositionToHeroInstant" };
 		foreach (string name18 in array)
 		{
