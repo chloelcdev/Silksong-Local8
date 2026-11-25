@@ -65,6 +65,8 @@ internal sealed class LocalSettings
 
 	internal readonly ConfigEntry<float> LookDistance;
 
+	internal readonly ConfigEntry<bool> PrepareOnLoad;
+
 	internal readonly ConfigEntry<float> RescueHold;
 
 	internal readonly ConfigEntry<float> RescueCooldown;
@@ -150,6 +152,7 @@ internal sealed class LocalSettings
 		MarginX = Float(config, "Camera", "HorizontalMargin", 2.8f, 1f, 6f);
 		MarginY = Float(config, "Camera", "VerticalMargin", 2.1f, 1f, 5f);
 		LookDistance = config.Bind("Camera", "LookDistance", 6f, new ConfigDescription("How far the shared camera pans when a player holds up/down to look (vanilla is 6). 0 disables.", new AcceptableValueRange<float>(0f, 10f)));
+		PrepareOnLoad = config.Bind("Controllers", "PrepareCoopOnLoad", true, "Install the co-op hooks right after a save loads (one short hitch at load) so joining later is instant instead of freezing for several seconds.");
 		Lighting = config.Bind("Visuals", "AmbientLighting", 0, new ConfigDescription("0: una luz ambiental compartida (P1). 1: repartir intensidad entre las Hornets.", new AcceptableValueRange<int>(0, 1)));
 		PerPlayerRumble = config.Bind("Controllers", "PerPlayerRumble", defaultValue: true, "Envía la vibración de cada Hornet a su mando asignado.");
 		RumbleStrength = Float(config, "Controllers", "RumbleStrength", 1f, 0f, 1f);

@@ -148,6 +148,8 @@ internal sealed class PartyLobby : IDisposable
 
 	private bool primaryPinned;
 
+	private int nextEarlyBind;
+
 	private bool appliedPrimary;
 
 	private readonly HashSet<InputDevice> exclusions = new HashSet<InputDevice>();
@@ -618,6 +620,24 @@ internal sealed class PartyLobby : IDisposable
 		if (seats.Skip(1).Any((Seat e) => e.Selected.Value))
 		{
 			backend.Warm();
+		}
+		// Binding installs ~3400 Harmony patches in one frame (several seconds). Doing it the moment a
+		// save is playable keeps that hitch at load time instead of freezing the game when P2 joins.
+		if (!s.Bound && s.Settings.PrepareOnLoad.Value && backend.CanBind && GameManager.UnsafeInstance && GameManager.UnsafeInstance.GameState == GameState.PLAYING && Time.frameCount >= nextEarlyBind)
+		{
+			nextEarlyBind = Time.frameCount + 600;
+			try
+			{
+				backend.Bind();
+				if (s.Bound)
+				{
+					s.Trace?.Record("lobby", "campaign bound at load");
+				}
+			}
+			catch (Exception ex)
+			{
+				s.ReportFlow("lobby", "early bind failed: " + ex.GetBaseException().Message);
+			}
 		}
 		if (!seats.Skip(1).Any((Seat e) => e.Selected.Value && !e.Admitted))
 		{
