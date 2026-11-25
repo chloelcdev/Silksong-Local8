@@ -177,7 +177,10 @@ internal sealed class PartyEquipmentBoard
 				EquipmentCommand equipmentCommand = equipmentSeat.Input.Tick(playerSlot.Ready ? playerSlot.Actions : null, assigned, playerSlot.Handle, allowKeyboard, Application.isFocused, playerSlot.Connected, now, inventory);
 				EquipmentCardLayout equipmentCardLayout = new EquipmentCardLayout(EquipmentBoardLayout.Card(i, visible.Count), inventory, equipmentSeat.Rows.Length, equipmentSeat.Picking);
 				int capacity = equipmentCardLayout.Capacity;
-				if (equipmentCommand.Close && playerSlot == s.Inventory.Owner)
+				// Any player's Inventory/Equipment button closes the shared board (was owner-only), and B at
+				// the top level of a card closes it like vanilla B closes the inventory. Previously the only
+				// controller exit was the opener pressing their inventory button again; B did nothing.
+				if (equipmentCommand.Close || (inventory && equipmentCommand.Cancel && !equipmentSeat.Details && !equipmentSeat.Picking))
 				{
 					CloseInventory();
 					break;
@@ -424,7 +427,7 @@ internal sealed class PartyEquipmentBoard
 				}
 			}
 			GUI.color = EquipmentSilkArt.Muted;
-			LocalText.Label(new Rect(r.x + 120f, r.y + 923f, 1360f, 25f), inventory ? "Elegid equipo a la vez con vuestros propios controles." : "Cada jugador elige su equipo. En un banco podéis cambiarlo y reponer herramientas.", centered);
+			LocalText.Label(new Rect(r.x + 120f, r.y + 923f, 1360f, 25f), inventory ? "Each player picks gear with their own controls.   B / Inventory button · Close" : "Cada jugador elige su equipo. En un banco podéis cambiarlo y reponer herramientas.", centered);
 			if (!inventory)
 			{
 				LocalText.Label(new Rect(r.x + 120f, r.y + 954f, 1360f, 25f), "Esprintar · Detalles     Esc · Volver     " + s.Settings.MenuKey.Value.MainKey.ToString() + " · Continuar", centered);
