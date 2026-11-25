@@ -53,6 +53,10 @@ internal sealed class GroupCamera
 
 	private float half;
 
+	private float lookOffset;
+
+	private float lookVelocity;
+
 	private float planeDistance;
 
 	private float settling;
@@ -188,6 +192,8 @@ internal sealed class GroupCamera
 	{
 		initialized = false;
 		settling = 0f;
+		lookOffset = 0f;
+		lookVelocity = 0f;
 		framing.Reset();
 		CameraBodyEnvelope[] array = envelopes;
 		for (int i = 0; i < array.Length; i++)
@@ -273,6 +279,8 @@ internal sealed class GroupCamera
 		}
 		int num2 = 0;
 		bool flag = false;
+		int lookDown = 0;
+		int lookUp = 0;
 		PlayerSlot[] slots = session.Slots;
 		foreach (PlayerSlot playerSlot in slots)
 		{
@@ -285,6 +293,15 @@ internal sealed class GroupCamera
 			Bounds b = Body(playerSlot);
 			if (Finite(b))
 			{
+				HeroControllerStates look = playerSlot.Hero.cState;
+				if (look.lookingDown || look.lookingDownRing)
+				{
+					lookDown++;
+				}
+				else if (look.lookingUp || look.lookingUpRing)
+				{
+					lookUp++;
+				}
 				Vector2 linearVelocity = playerSlot.Hero.Body.linearVelocity;
 				participants[num2++] = new CameraActor(playerSlot.Handle, new CameraBox((double)b.min.x - 0.15, (double)b.max.x + 0.15, (double)b.min.y - 0.2, (double)b.max.y + 0.65), linearVelocity.x, linearVelocity.y);
 			}
@@ -318,10 +335,60 @@ internal sealed class GroupCamera
 		if (framing.Ready && cameraPose.Finite)
 		{
 			half = (float)cameraPose.Half;
-			position = new Vector3((float)cameraPose.X, (float)cameraPose.Y, nativePosition.z);
+			float lookTarget = LookTarget(c, lookDown, lookUp, num2, (float)cameraPose.Y, half, room);
+			lookOffset = Mathf.SmoothDamp(lookOffset, lookTarget, ref lookVelocity, 0.15f, float.PositiveInfinity, Time.deltaTime);
+			if (!PartyMath.Finite(lookOffset))
+			{
+				lookOffset = 0f;
+				lookVelocity = 0f;
+			}
+			position = new Vector3((float)cameraPose.X, (float)cameraPose.Y + lookOffset, nativePosition.z);
 			initialized = true;
 			Publish(c);
 		}
+	}
+
+	// Vanilla CameraController pans ~6 units while the hero holds up/down (cState.lookingUp/Down),
+	// but the group framing overwrites the camera position, so that pan was lost. Re-apply it on
+	// top of the group pose, limited so every framed player stays on screen and the view stays
+	// inside the room / lock zone (respecting the zone's preventLookUp/Down like vanilla).
+	private float LookTarget(CameraController c, int down, int up, int count, float y, float viewHalf, CameraBox room)
+	{
+		float distance = session.Settings.LookDistance.Value;
+		if (distance <= 0f || (down > 0) == (up > 0) || !PartyMath.Finite(y) || !PartyMath.Finite(viewHalf) || viewHalf <= 0f)
+		{
+			return 0f;
+		}
+		double top = double.NegativeInfinity;
+		double bottom = double.PositiveInfinity;
+		for (int i = 0; i < count; i++)
+		{
+			top = System.Math.Max(top, participants[i].Box.MaxY);
+			bottom = System.Math.Min(bottom, participants[i].Box.MinY);
+		}
+		const float margin = 0.6f;
+		float target;
+		if (down > 0)
+		{
+			target = -distance;
+			target = Mathf.Max(target, (float)(top + margin) - (y + viewHalf));
+			target = Mathf.Max(target, (float)room.MinY + viewHalf - y);
+			if (c.mode == CameraController.CameraMode.LOCKED && c.CurrentLockArea && c.CurrentLockArea.preventLookDown)
+			{
+				c.CurrentLockArea.GetWorldBounds(out var _, out var _, out var _, out var _, out var lookYMin, out var _);
+				target = Mathf.Max(target, Mathf.Min(lookYMin, y) - y);
+			}
+			return Mathf.Min(target, 0f);
+		}
+		target = distance;
+		target = Mathf.Min(target, (float)(bottom - margin) - (y - viewHalf));
+		target = Mathf.Min(target, (float)room.MaxY - viewHalf - y);
+		if (c.mode == CameraController.CameraMode.LOCKED && c.CurrentLockArea && c.CurrentLockArea.preventLookUp)
+		{
+			c.CurrentLockArea.GetWorldBounds(out var _, out var _, out var _, out var _, out var _, out var lookYMax);
+			target = Mathf.Min(target, Mathf.Max(lookYMax, y) - y);
+		}
+		return Mathf.Max(target, 0f);
 	}
 
 	internal void RoomUnavailable()
