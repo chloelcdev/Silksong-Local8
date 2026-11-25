@@ -863,6 +863,11 @@ internal sealed class LocalSession : IDisposable
 		}
 		if (obj is GameObject gameObject)
 		{
+			// Destroyed GameObjects still pass the C# type test; .transform on them throws.
+			if (!gameObject)
+			{
+				return null;
+			}
 			obj = gameObject.transform;
 		}
 		if (!(obj is Component component) || !component)

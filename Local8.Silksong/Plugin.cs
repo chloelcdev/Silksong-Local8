@@ -131,6 +131,27 @@ public sealed class Plugin : BaseUnityPlugin
 		}
 	}
 
+	private int tickFailures;
+
+	private readonly System.Collections.Generic.HashSet<string> loggedTickErrors = new System.Collections.Generic.HashSet<string>();
+
+	// One bad frame (e.g. touching an object Unity destroyed mid-frame) used to end the whole co-op
+	// session. Skip the frame and keep going; only give up if every frame keeps failing (~2 s).
+	private bool TolerateTickFailure(Exception ex)
+	{
+		tickFailures++;
+		if (tickFailures > 120)
+		{
+			return false;
+		}
+		string key = ex.GetType().Name + ":" + ex.StackTrace?.Split('\n').FirstOrDefault()?.Trim();
+		if (loggedTickErrors.Count < 200 && loggedTickErrors.Add(key))
+		{
+			Logger.LogWarning("Local8 tick error (session kept running): " + ex);
+		}
+		return true;
+	}
+
 	private void Update()
 	{
 		RefreshDisplay();
@@ -166,6 +187,10 @@ public sealed class Plugin : BaseUnityPlugin
 			session?.UpdatePanel();
 			session?.Tick();
 			hud?.Refresh();
+			tickFailures = 0;
+		}
+		catch (Exception ex2) when (TolerateTickFailure(ex2))
+		{
 		}
 		catch (Exception ex2)
 		{
