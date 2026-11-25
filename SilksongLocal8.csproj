@@ -1,0 +1,106 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameDir>$(MSBuildThisFileDirectory)../..</GameDir>
+    <GameManaged>$(GameDir)/Hollow Knight Silksong_Data/Managed</GameManaged>
+    <BepInExCore>$(GameDir)/BepInEx/core</BepInExCore>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>annotations</Nullable>
+    <NoWarn>$(NoWarn);CS8632;CS0436;MSB3277</NoWarn>
+    <AssemblyName>SilksongLocal8</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>netstandard2.1</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="SilksongLocal8.UI.Atlas" />
+    <None Remove="SilksongLocal8.Hud.Atlas" />
+    <None Remove="SilksongLocal8.Equipment.Atlas" />
+    <None Remove="SilksongLocal8.Localization.tsv" />
+    <None Remove="SilksongLocal8.Cloth.License.txt" />
+    <None Remove="SilksongLocal8.Cloth.Manifest.json" />
+    <None Remove="SilksongLocal8.Cloth.Mask0" />
+    <None Remove="SilksongLocal8.Cloth.Mask1" />
+    <None Remove="SilksongLocal8.Cloth.Mask10" />
+    <None Remove="SilksongLocal8.Cloth.Mask11" />
+    <None Remove="SilksongLocal8.Cloth.Mask12" />
+    <None Remove="SilksongLocal8.Cloth.Mask13" />
+    <None Remove="SilksongLocal8.Cloth.Mask14" />
+    <None Remove="SilksongLocal8.Cloth.Mask15" />
+    <None Remove="SilksongLocal8.Cloth.Mask16" />
+    <None Remove="SilksongLocal8.Cloth.Mask17" />
+    <None Remove="SilksongLocal8.Cloth.Mask18" />
+    <None Remove="SilksongLocal8.Cloth.Mask19" />
+    <None Remove="SilksongLocal8.Cloth.Mask2" />
+    <None Remove="SilksongLocal8.Cloth.Mask20" />
+    <None Remove="SilksongLocal8.Cloth.Mask21" />
+    <None Remove="SilksongLocal8.Cloth.Mask22" />
+    <None Remove="SilksongLocal8.Cloth.Mask23" />
+    <None Remove="SilksongLocal8.Cloth.Mask24" />
+    <None Remove="SilksongLocal8.Cloth.Mask25" />
+    <None Remove="SilksongLocal8.Cloth.Mask26" />
+    <None Remove="SilksongLocal8.Cloth.Mask3" />
+    <None Remove="SilksongLocal8.Cloth.Mask4" />
+    <None Remove="SilksongLocal8.Cloth.Mask5" />
+    <None Remove="SilksongLocal8.Cloth.Mask6" />
+    <None Remove="SilksongLocal8.Cloth.Mask7" />
+    <None Remove="SilksongLocal8.Cloth.Mask8" />
+    <None Remove="SilksongLocal8.Cloth.Mask9" />
+    <None Remove="SilksongLocal8.Cloth.linux" />
+    <None Remove="SilksongLocal8.Cloth.mac" />
+    <None Remove="SilksongLocal8.Cloth.shader" />
+    <None Remove="SilksongLocal8.Cloth.windows" />
+    <EmbeddedResource Include="SilksongLocal8.UI.Atlas" LogicalName="SilksongLocal8.UI.Atlas" />
+    <EmbeddedResource Include="SilksongLocal8.Hud.Atlas" LogicalName="SilksongLocal8.Hud.Atlas" />
+    <EmbeddedResource Include="SilksongLocal8.Equipment.Atlas" LogicalName="SilksongLocal8.Equipment.Atlas" />
+    <EmbeddedResource Include="SilksongLocal8.Localization.tsv" LogicalName="SilksongLocal8.Localization.tsv" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.License.txt" LogicalName="SilksongLocal8.Cloth.License.txt" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Manifest.json" LogicalName="SilksongLocal8.Cloth.Manifest.json" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask0" LogicalName="SilksongLocal8.Cloth.Mask0" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask1" LogicalName="SilksongLocal8.Cloth.Mask1" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask10" LogicalName="SilksongLocal8.Cloth.Mask10" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask11" LogicalName="SilksongLocal8.Cloth.Mask11" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask12" LogicalName="SilksongLocal8.Cloth.Mask12" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask13" LogicalName="SilksongLocal8.Cloth.Mask13" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask14" LogicalName="SilksongLocal8.Cloth.Mask14" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask15" LogicalName="SilksongLocal8.Cloth.Mask15" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask16" LogicalName="SilksongLocal8.Cloth.Mask16" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask17" LogicalName="SilksongLocal8.Cloth.Mask17" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask18" LogicalName="SilksongLocal8.Cloth.Mask18" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask19" LogicalName="SilksongLocal8.Cloth.Mask19" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask2" LogicalName="SilksongLocal8.Cloth.Mask2" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask20" LogicalName="SilksongLocal8.Cloth.Mask20" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask21" LogicalName="SilksongLocal8.Cloth.Mask21" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask22" LogicalName="SilksongLocal8.Cloth.Mask22" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask23" LogicalName="SilksongLocal8.Cloth.Mask23" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask24" LogicalName="SilksongLocal8.Cloth.Mask24" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask25" LogicalName="SilksongLocal8.Cloth.Mask25" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask26" LogicalName="SilksongLocal8.Cloth.Mask26" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask3" LogicalName="SilksongLocal8.Cloth.Mask3" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask4" LogicalName="SilksongLocal8.Cloth.Mask4" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask5" LogicalName="SilksongLocal8.Cloth.Mask5" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask6" LogicalName="SilksongLocal8.Cloth.Mask6" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask7" LogicalName="SilksongLocal8.Cloth.Mask7" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask8" LogicalName="SilksongLocal8.Cloth.Mask8" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.Mask9" LogicalName="SilksongLocal8.Cloth.Mask9" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.linux" LogicalName="SilksongLocal8.Cloth.linux" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.mac" LogicalName="SilksongLocal8.Cloth.mac" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.shader" LogicalName="SilksongLocal8.Cloth.shader" />
+    <EmbeddedResource Include="SilksongLocal8.Cloth.windows" LogicalName="SilksongLocal8.Cloth.windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(GameManaged)/Assembly-CSharp*.dll;$(GameManaged)/UnityEngine*.dll;$(GameManaged)/Unity.*.dll;$(GameManaged)/TeamCherry.*.dll;$(GameManaged)/PlayMaker.dll;$(GameManaged)/Newtonsoft.Json.dll;$(GameManaged)/com.rlabrecque.steamworks.net.dll;$(BepInExCore)/BepInEx.dll;$(BepInExCore)/0Harmony.dll">
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="InstallPlugin" AfterTargets="Build" Condition="'$(Install)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)/BepInEx/plugins/SilksongLocal8" />
+  </Target>
+</Project>

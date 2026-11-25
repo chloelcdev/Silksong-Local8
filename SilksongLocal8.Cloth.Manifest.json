@@ -1,0 +1,732 @@
+{
+  "origin": "HornetCloakColor 1.16.1",
+  "license": "MIT",
+  "repository": "https://github.com/Michael4d45/HornetCloakColor",
+  "source_commit": "b9c183994ac3b243264de8b7acdf0f07e03b52bd",
+  "package_sha256": "fbd9ba77131dfd02782961a6261f408a110f5134af95f3cc2f1f9a117147a236",
+  "shader_name": "Local8/SilkCloth",
+  "note": "Pinned MIT hero cloth masks, exact native dimensions. Shared on demand by eight players; identical frames deduplicated. No game color textures. LCM1=BC4; LCM2=R8.",
+  "resources": [
+    {
+      "file": "Local8.Cloth.Mask0",
+      "bytes": 82301,
+      "sha256": "1e18dcdb48a3c91a2bffce60d92d3296722c8909de196bab7b47511249ae769a",
+      "source": "Knight/atlas0.png",
+      "source_sha256": "d6a9e9c007f850167c7c7bb8d1da2adfd575c9d591dab26fc125bf2c3d5d7f71",
+      "source_pixels_sha256": "345bdf8d32e521c1102ee26466cf1fdb9162607ba859921935c7877af12f7c5c",
+      "raw_sha256": "dec3cd7201eb9255448618b1725df210e8fd0b18cddaf377ed6f815c846c7d45",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "0f10f1ff6cf8aaa6c6050fcc55e0d03299849c9c4bce63b02b26243a62f925b6",
+      "max_error_byte": 17,
+      "mean_error_byte": 0.0002856254577636719
+    },
+    {
+      "file": "Local8.Cloth.Mask1",
+      "bytes": 175564,
+      "sha256": "b8beace8dfcdfed509ceb1d8e5d7a5aad1c943393c78146120eb657f560fce28",
+      "source": "Knight/atlas1.png",
+      "source_sha256": "c486ea7dadd55af892e89ed5e0ca47c3e02586c5d4c94f0d2ff633a8463ff5f9",
+      "source_pixels_sha256": "ccd44f15523b85d05f5cdff501d588f1a8bbc72d8d96d3a59b206cc48ce4a875",
+      "raw_sha256": "6dc34de90e70805a9fbcd09e17e000ca925f4d6169d3a6bb92b8b4533d0fa57a",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "59df438f9e8897b76f5e9cdc2b898e6d9575a086c07230cf7ebe53ab17ffbba0",
+      "max_error_byte": 17,
+      "mean_error_byte": 0.000685572624206543
+    },
+    {
+      "file": "Local8.Cloth.Mask2",
+      "bytes": 178132,
+      "sha256": "d56e96935bc685ef74c8764fb8999cd0e7eb53c44401c5e103cd4a09d44864da",
+      "source": "Knight/atlas2.png",
+      "source_sha256": "f3f3e6a0c6bb6f791ed66d6b58f3b69133e5ed31ccbda6021482a116e34d69c4",
+      "source_pixels_sha256": "5a9548709e2c3f2096927a3c71c805b53b00907a6ce20b6d7834285a37790d4c",
+      "raw_sha256": "5fb4a40c2cc503eb0e307b21ecc79641e9f34c27354de16feaf1392ccc9710d6",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "a63a588bbb92c0bc18b161945bd2739a2d2119670277af176a85b91f39d2004f",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.0005075335502624512
+    },
+    {
+      "file": "Local8.Cloth.Mask3",
+      "bytes": 172447,
+      "sha256": "03805f93f66a07ca3be6ae5b76f1ed2dd9e7193e695d2c838746dc3515bbff2b",
+      "source": "Knight/atlas3.png",
+      "source_sha256": "687707a7c1a1dde1960119b23658fa946c530d3dc1c8017d358d8a4c2c5d5968",
+      "source_pixels_sha256": "42a5a752a205cb015045fc1ca6f5cb6e6de15b860ddeaa64a5b7c417a4a7f96a",
+      "raw_sha256": "da96ca518df9ee3ea79dbc07a4694293c45fae0cf55c82b597c551894f8acc17",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "987e20aa322afc382722f2940910f4abf424d4a15fd625e469ccb8aa58493e7e",
+      "max_error_byte": 9,
+      "mean_error_byte": 0.0001773238182067871
+    },
+    {
+      "file": "Local8.Cloth.Mask4",
+      "bytes": 69515,
+      "sha256": "16732c1f758f67c7d4a1fc4cf59e7153c2e871fdb183defcc43ffd0d757fe931",
+      "source": "Tools Cln/atlas0.png",
+      "source_sha256": "d80bc7ec64b6481e9e9ce8b5844e8d7ab2dcd3e311d535eb5c3a1fb22326a5fb",
+      "source_pixels_sha256": "ef6d132e7f1a9644933bf0921d5044f0b35a226705711fa288662bdd473e548e",
+      "raw_sha256": "83bbb5fe267162cac4a33d37d5f04c35aef1415ce7d210c753ccc28fc918ef55",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "363a3be5f389b7885872e380f47252f9bba13dcddff21aadd5974c23f9fc2cb0",
+      "max_error_byte": 17,
+      "mean_error_byte": 1.8298625946044922e-05
+    },
+    {
+      "file": "Local8.Cloth.windows",
+      "bytes": 18231,
+      "sha256": "dc6792912caed9b03e124c03878c816786b2a7a98b34a8efd2ab44b804bb1d84",
+      "source_sha256": "a6b5b4c1dbc436861e5761d3d3a8ce7dc4f2e5aa3d8e3b53501013578ccc2c08"
+    },
+    {
+      "file": "Local8.Cloth.linux",
+      "bytes": 20453,
+      "sha256": "bbe63d7acbf1e4ed949502c4a1969e27aae8737985a2b32eef71e39a019b55a5",
+      "source_sha256": "95091813afbcd7a410d3659bf4fd9785b652c6ce15fe5e79599215b8b13dab62"
+    },
+    {
+      "file": "Local8.Cloth.mac",
+      "bytes": 18985,
+      "sha256": "aa7719fb1a63eec22385590244e2c30cbe4b689f9cf7588f52a572906ef96eee",
+      "source_sha256": "4de94120ab5f5521976ac32088acbcb7d806cd6e2e046a41ebaafbb08d1ab467"
+    },
+    {
+      "file": "Local8.Cloth.License.txt",
+      "bytes": 1086,
+      "sha256": "3ced292eca9c90a864b6777ca007087e1afd03f3294d727f19e8cf7e1c82bf97"
+    },
+    {
+      "file": "Local8.Cloth.shader",
+      "bytes": 4888,
+      "sha256": "82c329df002da0121f1e6334e9fdd380912b06e5ef6859a0df5cdd1273a6d88e"
+    },
+    {
+      "file": "Local8.Cloth.Mask5",
+      "bytes": 47116,
+      "sha256": "36be99947e73fd56b6f362390aebe9e16f55cc251b795c7ab81280b3fa46edd0",
+      "source": "Hornet Cln/atlas0.png",
+      "source_sha256": "ede5860eaf640b64f9b8c47bd7f5e3dfe868b3860323c6a0f8277f34efe9c08c",
+      "width": 2048,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "0e5593f3cf24f54305570e0ff266048033162690ed099a7d5353ca827eec427a",
+      "raw_sha256": "1d3968b581c405038f6674e9200c2d450f13dde0168a06eb38e2b95eba7dfad7",
+      "raw_bytes": 2097152,
+      "decoded_r8_sha256": "0e5593f3cf24f54305570e0ff266048033162690ed099a7d5353ca827eec427a",
+      "max_error_byte": 0,
+      "mean_error_byte": 0.0
+    },
+    {
+      "file": "Local8.Cloth.Mask6",
+      "bytes": 36587,
+      "sha256": "e4fe8ea063cba7102b1f5780d17654b2c5c80cc1902a9a852040f37b8c1765d4",
+      "source": "Hornet CrestWeapon Dagger Cln/atlas0.png",
+      "source_sha256": "7c2bc63b31b0b322dad74948279922a03983de3dffb8808a11cb8be3f2077ca6",
+      "width": 2048,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "b1daeda847b0dd859115e98040a90bbfdfd0a2acaadead8c099624ca1e8eb590",
+      "raw_sha256": "c0b4374003467b5da6d2e37872489320882635206f14c1da8ba8812678d16d6f",
+      "raw_bytes": 2097152,
+      "decoded_r8_sha256": "c68ec86de380d6b41f73eb07bf771d8386cf16093d6eaeeb8f4f8a0702deb881",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.012915849685668945
+    },
+    {
+      "file": "Local8.Cloth.Mask7",
+      "bytes": 48638,
+      "sha256": "75eadd0aaeed31a137f98067ca2cef3ca7b15e85c9065026b40a22dbc601b12d",
+      "source": "Hornet CrestWeapon Drill Lance Cln/atlas0.png",
+      "source_sha256": "4b06ed1b368466325887bc27a264f0de021ff9a15c03a196ac8834ba09314847",
+      "width": 2048,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "46c3aa8e95e5787ae3b45216cce73d86fea9054b7f0602c98a0bafb020c8af6c",
+      "raw_sha256": "8cca8dc1fec30cec221b054d9d4c65b28c929806c1770e39282952c394badb42",
+      "raw_bytes": 2097152,
+      "decoded_r8_sha256": "4df535054d43c89675918a9d2e237e8b82cb62d633fe7122352747496e8d6bc1",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.033080101013183594
+    },
+    {
+      "file": "Local8.Cloth.Mask8",
+      "bytes": 56122,
+      "sha256": "cf79e998772b6f829a97090a1574f2f8ca5b14a8bf28aa0b38f44645c9badeb9",
+      "source": "Hornet CrestWeapon Scythe/atlas0.png",
+      "source_sha256": "8cb8d0c204da19eafa408a858ad57fb59bf3864bd47b0b655f68b21fcc5054ce",
+      "width": 2048,
+      "height": 4096,
+      "format": "BC4",
+      "source_pixels_sha256": "c550ddef8c6c4f97f90de3b81c363d169c804e1806bc55d8372f2f647054672a",
+      "raw_sha256": "1da795e7aa294bef24c8b3c851295427f8061ea7c8f40d4cd8aafdd7ea485385",
+      "raw_bytes": 4194304,
+      "decoded_r8_sha256": "a816d44ea96fa63203b4afb1634f079c8f219e0a2b04d433e1885f538859c56b",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.016909241676330566
+    },
+    {
+      "file": "Local8.Cloth.Mask9",
+      "bytes": 33193,
+      "sha256": "011817a89759cf127c23640bd300770084114f444df7b093bbea4b8eebba299f",
+      "source": "Hornet CrestWeapon Shaman Cln/atlas0.png",
+      "source_sha256": "9d30bd7f84a8e16ce56e25a55f63d43af0230bb59e7d51b5558ee8d8a0bb1377",
+      "width": 2048,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "af5217c687ed0254a001df1f2956d8cac5f6373dc1ca0ac9e9ca68e1d7b5de43",
+      "raw_sha256": "faf9458eeb04889ec5362ef5696b5aae3a26f410ec146538cbc4a3875215c85b",
+      "raw_bytes": 2097152,
+      "decoded_r8_sha256": "41a86b385e2a00ef77fecf3cf793e1257b471a4d10e1eba563c41d0236a5cf3e",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.01898050308227539
+    },
+    {
+      "file": "Local8.Cloth.Mask10",
+      "bytes": 77305,
+      "sha256": "781f39bd4fff47b09d2aace6e09f64f901be84bf3e8db7952c6338c8a8e13284",
+      "source": "Hornet CrestWeapon Warrior Cln/atlas0.png",
+      "source_sha256": "03c56f683da85ee71934386c97fe69997cf9f7d6bc56ed7152a46e5c64ee1cb3",
+      "width": 2048,
+      "height": 4096,
+      "format": "BC4",
+      "source_pixels_sha256": "51e8c723e86d0bf0300757dba330898f6a6688a9f75134cdff547f5d72b1e583",
+      "raw_sha256": "32d892dfec70b22a62ce8d4aaad13d74ab9cd776279bf1da70c5b397e08b7a38",
+      "raw_bytes": 4194304,
+      "decoded_r8_sha256": "13a6999302dc38de92d193a0ab89bd949cc8188ce110a187df1799e8e2b6dd62",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.02437436580657959
+    },
+    {
+      "file": "Local8.Cloth.Mask11",
+      "bytes": 15532,
+      "sha256": "5746354d8f0413ee0948533f12afe578e9747440eae6df9d7995a5216fd3de3e",
+      "source": "Hornet CrestWeapon Whip Cln/atlas0.png",
+      "source_sha256": "f571262d6622eadd8527a33039d7de53f754ad7e02f1f26fc75dbdcfe36b1f36",
+      "width": 1024,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "c8a0fadeca69af91f704e63b186cff3a2ab0f8ba4582389421aa38438995d0cc",
+      "raw_sha256": "525ed805deaca63e6c46ee74c2a1293fa32cee38d8b6d19b735444628bc4af4e",
+      "raw_bytes": 1048576,
+      "decoded_r8_sha256": "a9c912bcca5bb1a45df3e21a33d07dc768c11406b6aa318a8bd0a9555cb038d0",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.004661083221435547
+    },
+    {
+      "file": "Local8.Cloth.Mask12",
+      "bytes": 17157,
+      "sha256": "192eaa3fbed1af53b01a151b486948294c24b8cc594a4005581b8afa945f4793",
+      "source": "Hornet Heart Grab Cln/atlas0.png",
+      "source_sha256": "b1b670bee64f760646e29ebdaf244565f07fb0367b8327a7c0b5bc5ab9fa8c51",
+      "width": 1024,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "9c6d4f0c904f351814fe635dc60f55ea20f80c104a6999994c4e79c4f6257818",
+      "raw_sha256": "c21081361d6323d796b5d688570e4627b2752cb10fafa0f7c93fb708f3eca180",
+      "raw_bytes": 1048576,
+      "decoded_r8_sha256": "9c92371227a593991c614ba3ecc9da4efbee72867827071332a8524753f63390",
+      "max_error_byte": 15,
+      "mean_error_byte": 0.0007252693176269531
+    },
+    {
+      "file": "Local8.Cloth.Mask13",
+      "bytes": 11148,
+      "sha256": "71ffc8400cb856c31a210cae2a7665094af86a1495cdf632ffa10ae331b5da8c",
+      "source": "Hornet Strung Up Cln/atlas0.png",
+      "source_sha256": "12779acfc71a731d403debc2c24d96b476191b3a3a75b92d3ddd80ec3850f237",
+      "width": 1024,
+      "height": 1024,
+      "format": "BC4",
+      "source_pixels_sha256": "f9ac7f73f06e155df400bd68f88aa5ab266eed4b7a394b941b91b926489b857c",
+      "raw_sha256": "de8ae79f2a4766ac5426d4e4294cbe9ccb1b9fb04dead30f65e7927bcc7e98eb",
+      "raw_bytes": 524288,
+      "decoded_r8_sha256": "e24be7968ea08ff75dcaaf0c9f298a35d34bee263005e277fdc33df25720365c",
+      "max_error_byte": 18,
+      "mean_error_byte": 0.00080108642578125
+    },
+    {
+      "file": "Local8.Cloth.Mask14",
+      "bytes": 20220,
+      "sha256": "908cf7bc6452c128e61f815b2ac251df89770533a4b3d1e9b4052dab609d201a",
+      "source": "Hornet_Needolin_Windy/atlas0.png",
+      "source_sha256": "4e0fa82e83cc7f6c05f045fe50640b6986a2e9478885fdd6827c3588dcb2366b",
+      "width": 1024,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "6563824aeffb288624b9d68cf04ff944ea60c654e8892b24a568fa5d4b096b68",
+      "raw_sha256": "c1357436cdfb6baf83722742652f8dbceaff2bb3686e08df13893e8bda6c772d",
+      "raw_bytes": 1048576,
+      "decoded_r8_sha256": "6dedb276cac1c3592e2ef738fdb0ebe23e419b933575233b3496c175ca4764e6",
+      "max_error_byte": 17,
+      "mean_error_byte": 6.818771362304688e-05
+    },
+    {
+      "file": "Local8.Cloth.Mask15",
+      "bytes": 27955,
+      "sha256": "a3c1f264b9259c85331263f8ded4ce9ac61895a8a8d3cee96598c64f8bc41652",
+      "source": "Texture2D/cursed_death0000.png",
+      "source_sha256": "cfc23581331f8d64572d2e051b3ab245887a68e2c0a820d6a9296f0f59f6285a",
+      "width": 2048,
+      "height": 2048,
+      "format": "BC4",
+      "source_pixels_sha256": "5317b339c0140cb36cb2816400bc79b866a044c26802395f26d94b4a30b60af1",
+      "raw_sha256": "bd8b302d96245ef3852d5d55a405d8e2138e745ee8eab4fbd288869d3cf844fa",
+      "raw_bytes": 2097152,
+      "decoded_r8_sha256": "5317b339c0140cb36cb2816400bc79b866a044c26802395f26d94b4a30b60af1",
+      "max_error_byte": 0,
+      "mean_error_byte": 0.0
+    },
+    {
+      "file": "Local8.Cloth.Mask16",
+      "bytes": 26571,
+      "sha256": "fa4e6353ebd7f5e5b61a076cd32c1eabbcf28224b08661d0f322875d87b6b7b5",
+      "source": "Texture2D/cursed_death0002.png",
+      "source_sha256": "3ecf3c65be6c6d7a4fedb59e1a30c3d70cbb81227f11447dbaeced72c3f5880b",
+      "width": 4096,
+      "height": 4096,
+      "format": "BC4",
+      "source_pixels_sha256": "a01b32445af7dbc1e5a5a04eb83985c34fc824e1250c04fa461b3d45d44f7b9f",
+      "raw_sha256": "6b1749abb89a5553e5c474eab546368fed4fbf5224bf65883f3b13815ec54de5",
+      "raw_bytes": 8388608,
+      "decoded_r8_sha256": "a01b32445af7dbc1e5a5a04eb83985c34fc824e1250c04fa461b3d45d44f7b9f",
+      "max_error_byte": 0,
+      "mean_error_byte": 0.0
+    },
+    {
+      "file": "Local8.Cloth.Mask17",
+      "bytes": 454,
+      "sha256": "064db7db1a07b997fa414c572b5c04025a6030e497adb43fa35ae668f39bbc0b",
+      "source": "Texture2D/diving_bell_bench_grab0001.png",
+      "source_sha256": "6b5de37be1c280415a6d711cc0a16b3119fa078f387d47d525cbd50654da6a71",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "b429ad2c9f8b4a9e0396dbfa3601f3d4aabadb27fd4afb1660489e3f8ca5f15e",
+      "raw_sha256": "b429ad2c9f8b4a9e0396dbfa3601f3d4aabadb27fd4afb1660489e3f8ca5f15e",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "b429ad2c9f8b4a9e0396dbfa3601f3d4aabadb27fd4afb1660489e3f8ca5f15e",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask18",
+      "bytes": 452,
+      "sha256": "2f5de895a20383cf6e74b2c80591f5e68ef0fb3acc2c5a978da1def2468c78b6",
+      "source": "Texture2D/diving_bell_bench_grab0002.png",
+      "source_sha256": "9f19aa6807fc15e0c12666d986de32454acb320fae5f50d8e58ed9790b1f7d21",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "b6e1441073e2c2741525fd0fa09d3488fb8e6a318fef60af2753a5f63d3a5ba7",
+      "raw_sha256": "b6e1441073e2c2741525fd0fa09d3488fb8e6a318fef60af2753a5f63d3a5ba7",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "b6e1441073e2c2741525fd0fa09d3488fb8e6a318fef60af2753a5f63d3a5ba7",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask19",
+      "bytes": 439,
+      "sha256": "08d15df1c4c0af24ef5286e7b78e81267329ffa1c3bbfabd4835fabec5115934",
+      "source": "Texture2D/diving_bell_bench_grab0003.png",
+      "source_sha256": "31b640c3b0f58c522add7d2a37118d9ac0908015f42d197c0deb50459a863b3d",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "a4fcd19b408113d25471b1cc6f78a86fc531a3dee05ea5a10bf944148589d56a",
+      "raw_sha256": "a4fcd19b408113d25471b1cc6f78a86fc531a3dee05ea5a10bf944148589d56a",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "a4fcd19b408113d25471b1cc6f78a86fc531a3dee05ea5a10bf944148589d56a",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask20",
+      "bytes": 364,
+      "sha256": "2616c59b7bcbf45c0f52d7afbab56ac829306216a28abd4d9643abe25da18ba8",
+      "source": "Texture2D/diving_bell_bench_grab0004.png",
+      "source_sha256": "ab17a4d68a394acbf8574514cc57f57627f8fb2f81b7fd7f8a57fa8ee769c280",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "c66b2a810a78ccd682e646e681fe5f62577963d98e2cfc004910cc7413cafabe",
+      "raw_sha256": "c66b2a810a78ccd682e646e681fe5f62577963d98e2cfc004910cc7413cafabe",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "c66b2a810a78ccd682e646e681fe5f62577963d98e2cfc004910cc7413cafabe",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask21",
+      "bytes": 377,
+      "sha256": "d37812d7a447f9aed9b6172369f68341c7699c3b74ca955bbf197f8e31e7ca17",
+      "source": "Texture2D/diving_bell_bench_grab0005.png",
+      "source_sha256": "6478dd5ea360b017992736a821c0d867fd1e30f88ab9cf58f17a3e4b581d0403",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "1469f9b27db22fbc238ba0d2f1e85a27590ea21266acb34025bce376459c4862",
+      "raw_sha256": "1469f9b27db22fbc238ba0d2f1e85a27590ea21266acb34025bce376459c4862",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "1469f9b27db22fbc238ba0d2f1e85a27590ea21266acb34025bce376459c4862",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask22",
+      "bytes": 385,
+      "sha256": "237265788f3655f3f42d28156457ebdffd4480e11f75a5bf12313d372c552a8b",
+      "source": "Texture2D/diving_bell_bench_grab0006.png",
+      "source_sha256": "d0330fb938ef5c610aaac3f73511385962da2464041c3f921d939786673dfda3",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "ae540ce720cf449c8a5ccb18fce4841c13876276b4745c4d86be81a1834a1754",
+      "raw_sha256": "ae540ce720cf449c8a5ccb18fce4841c13876276b4745c4d86be81a1834a1754",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "ae540ce720cf449c8a5ccb18fce4841c13876276b4745c4d86be81a1834a1754",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask23",
+      "bytes": 378,
+      "sha256": "f989cfd91ef870b7a4b78e363bed1b84f9e173e8a04c8b68efdfd5c2db9c21df",
+      "source": "Texture2D/diving_bell_bench_grab0007.png",
+      "source_sha256": "1f1f0d52c2525d47c749615eab367e3f80a3281bb62e096989a7c3d1c6883fca",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "530491196a848d63cc585f7370403c6dc7467b721067503f41897cc9e9dfdfbb",
+      "raw_sha256": "530491196a848d63cc585f7370403c6dc7467b721067503f41897cc9e9dfdfbb",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "530491196a848d63cc585f7370403c6dc7467b721067503f41897cc9e9dfdfbb",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask24",
+      "bytes": 392,
+      "sha256": "e16222cbf1e9b52ec7b1de4f2457dde9b30ef9cb3faacc36ef595fc5dd6e2383",
+      "source": "Texture2D/diving_bell_bench_grab0008.png",
+      "source_sha256": "0f9de847e8c5adcc8ac7b7ab3dbad99f66070ff50d782978d0c5639c68bbfa7c",
+      "width": 264,
+      "height": 387,
+      "format": "R8",
+      "source_pixels_sha256": "04e840fbee10582b9a7db23b3e40f849204af6105f0c4f3a5bb4bea28b82c996",
+      "raw_sha256": "04e840fbee10582b9a7db23b3e40f849204af6105f0c4f3a5bb4bea28b82c996",
+      "raw_bytes": 102168,
+      "decoded_r8_sha256": "04e840fbee10582b9a7db23b3e40f849204af6105f0c4f3a5bb4bea28b82c996",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask25",
+      "bytes": 1073,
+      "sha256": "f49f0b24690b0e6a83b7135c1dc10b49b4bcbaa104e45d0549f76af15ece8d3b",
+      "source": "Texture2D/witch_down_slash_follow_up0007.png",
+      "source_sha256": "836ff70929a6cda26c092717a49f17cd75c210afc76bf21d927c7f248ee9ee50",
+      "width": 241,
+      "height": 916,
+      "format": "R8",
+      "source_pixels_sha256": "12466cd650c46f46454720162ea459cacb12c5f5113f620996f01cbb957ecdb0",
+      "raw_sha256": "12466cd650c46f46454720162ea459cacb12c5f5113f620996f01cbb957ecdb0",
+      "raw_bytes": 220756,
+      "decoded_r8_sha256": "12466cd650c46f46454720162ea459cacb12c5f5113f620996f01cbb957ecdb0",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    },
+    {
+      "file": "Local8.Cloth.Mask26",
+      "bytes": 1038,
+      "sha256": "5fc2bae45e6439ebbe493851a94a67225e90c902c614f80d4786397794368819",
+      "source": "Texture2D/witch_down_slash_follow_up0008.png",
+      "source_sha256": "0f9f42f0f98832f5451562ca57f0713095da412ae92df656c8993b0435b36500",
+      "width": 223,
+      "height": 1150,
+      "format": "R8",
+      "source_pixels_sha256": "52dca472fb433ba96cb4c95eb79c1331b051b6156c30930ef82d362c71f59a2b",
+      "raw_sha256": "52dca472fb433ba96cb4c95eb79c1331b051b6156c30930ef82d362c71f59a2b",
+      "raw_bytes": 256450,
+      "decoded_r8_sha256": "52dca472fb433ba96cb4c95eb79c1331b051b6156c30930ef82d362c71f59a2b",
+      "max_error_byte": 0,
+      "mean_error_byte": 0
+    }
+  ],
+  "mappings": [
+    {
+      "collection": "Knight",
+      "texture": "atlas0",
+      "width": 4096,
+      "height": 4096,
+      "mask": 0
+    },
+    {
+      "collection": "Knight",
+      "texture": "atlas1",
+      "width": 4096,
+      "height": 4096,
+      "mask": 1
+    },
+    {
+      "collection": "Knight",
+      "texture": "atlas2",
+      "width": 4096,
+      "height": 4096,
+      "mask": 2
+    },
+    {
+      "collection": "Knight",
+      "texture": "atlas3",
+      "width": 4096,
+      "height": 4096,
+      "mask": 3
+    },
+    {
+      "collection": "Tools Cln",
+      "texture": "atlas0",
+      "width": 4096,
+      "height": 4096,
+      "mask": 4
+    },
+    {
+      "collection": "Hornet Cln",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 2048,
+      "mask": 5
+    },
+    {
+      "collection": "Hornet CrestWeapon Dagger Cln",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 2048,
+      "mask": 6
+    },
+    {
+      "collection": "Hornet CrestWeapon Drill Lance Cln",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 2048,
+      "mask": 7
+    },
+    {
+      "collection": "Hornet CrestWeapon Scythe",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 4096,
+      "mask": 8
+    },
+    {
+      "collection": "Hornet CrestWeapon Shaman Cln",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 2048,
+      "mask": 9
+    },
+    {
+      "collection": "Hornet CrestWeapon Warrior Cln",
+      "texture": "atlas0",
+      "width": 2048,
+      "height": 4096,
+      "mask": 10
+    },
+    {
+      "collection": "Hornet CrestWeapon Whip Cln",
+      "texture": "atlas0",
+      "width": 1024,
+      "height": 2048,
+      "mask": 11
+    },
+    {
+      "collection": "Hornet Heart Grab Cln",
+      "texture": "atlas0",
+      "width": 1024,
+      "height": 2048,
+      "mask": 12
+    },
+    {
+      "collection": "Hornet Strung Up Cln",
+      "texture": "atlas0",
+      "width": 1024,
+      "height": 1024,
+      "mask": 13
+    },
+    {
+      "collection": "Hornet_Needolin_Windy",
+      "texture": "atlas0",
+      "width": 1024,
+      "height": 2048,
+      "mask": 14
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0000",
+      "width": 2048,
+      "height": 2048,
+      "mask": 15
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0001",
+      "width": 2048,
+      "height": 2048,
+      "mask": 15
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0002",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0003",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0004",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0005",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0006",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "cursed_death0007",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0001",
+      "width": 264,
+      "height": 387,
+      "mask": 17
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0002",
+      "width": 264,
+      "height": 387,
+      "mask": 18
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0003",
+      "width": 264,
+      "height": 387,
+      "mask": 19
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0004",
+      "width": 264,
+      "height": 387,
+      "mask": 20
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0005",
+      "width": 264,
+      "height": 387,
+      "mask": 21
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0006",
+      "width": 264,
+      "height": 387,
+      "mask": 22
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0007",
+      "width": 264,
+      "height": 387,
+      "mask": 23
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "diving_bell_bench_grab0008",
+      "width": 264,
+      "height": 387,
+      "mask": 24
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0001",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0002",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0003",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0004",
+      "width": 4096,
+      "height": 4096,
+      "mask": 16
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0005",
+      "width": 2048,
+      "height": 2048,
+      "mask": 15
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0006",
+      "width": 2048,
+      "height": 2048,
+      "mask": 15
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0007",
+      "width": 241,
+      "height": 916,
+      "mask": 25
+    },
+    {
+      "collection": "Texture2D",
+      "texture": "witch_down_slash_follow_up0008",
+      "width": 223,
+      "height": 1150,
+      "mask": 26
+    }
+  ],
+  "mask_count": 27
+}
