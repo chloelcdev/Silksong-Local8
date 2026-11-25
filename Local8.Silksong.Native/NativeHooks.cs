@@ -6810,6 +6810,15 @@ internal sealed class NativeHooks : IDisposable
 		{
 			Named(type4, "OnUpdate", "InventoryListenPrefix", null, "ScopeFinalizer");
 		}
+		array2 = new Type[2]
+		{
+			typeof(ListenForQuickMap),
+			typeof(ListenForQuickMapV2)
+		};
+		foreach (Type type6 in array2)
+		{
+			Named(type6, "OnUpdate", "QuickMapListenPrefix", null, "ScopeFinalizer");
+		}
 		Named(typeof(InventoryPaneList), "OnClosingInventory", "InventoryScopePrefix", "InventoryClosingPostfix", "ScopeFinalizer");
 		Named(typeof(InventoryPaneList), "BeginPane", "InventoryScopePrefix", "InventoryPaneBeganPostfix", "ScopeFinalizer");
 		Named(typeof(GameManager), "SetIsInventoryOpen", "InventoryOpenPrefix", "InventoryOpenPostfix", "InventoryOpenFinalizer");
@@ -8420,6 +8429,18 @@ internal sealed class NativeHooks : IDisposable
 			return false;
 		}
 		__state = active.Context.Enter(active.Inventory.Listen(__instance.Fsm));
+		return true;
+	}
+
+	private static bool QuickMapListenPrefix(FsmStateAction __instance, out NativeContext.Lease __state)
+	{
+		__state = default;
+		LocalSession active = LocalSession.Active;
+		if (active == null || active.Context.Current != null)
+		{
+			return true;
+		}
+		__state = active.Context.Enter(QuickMapRouting.Owner(active));
 		return true;
 	}
 

@@ -460,6 +460,7 @@ internal sealed class LocalControls
 					heroActions.OpenInventory.AddBinding(bindingSource);
 				}
 			}
+			MirrorQuickMap(heroActions);
 			heroActions.ClearInputState();
 			return heroActions;
 		}
@@ -467,6 +468,27 @@ internal sealed class LocalControls
 		{
 			heroActions.Destroy();
 			throw;
+		}
+	}
+
+	// Vanilla puts the quick map on the same button as "pane left" (LB on a pad). Extra players had no
+	// QuickMap binding at all (Sanitize strips actions outside Actions()), so LB did nothing for them.
+	internal static void MirrorQuickMap(HeroActions a)
+	{
+		a.QuickMap.ClearBindings();
+		foreach (BindingSource binding in a.PaneLeft.UnfilteredBindings.ToArray())
+		{
+			BindingSource? copy = binding switch
+			{
+				DeviceBindingSource d => new DeviceBindingSource(d.Control),
+				KeyBindingSource k => new KeyBindingSource(k.Control),
+				MouseBindingSource m => new MouseBindingSource(m.Control),
+				_ => null,
+			};
+			if (copy != null)
+			{
+				a.QuickMap.AddBinding(copy);
+			}
 		}
 	}
 
@@ -548,6 +570,7 @@ internal sealed class LocalControls
 			throw new InvalidOperationException("Abre F8 para aplicar los controles.");
 		}
 		Validate(index, draft, controller);
+		MirrorQuickMap(draft);
 		string text = draft.Save();
 		PlayerSlot playerSlot = session.Slots[index];
 		bool flag = playerSlot.Requested && (controller ? (playerSlot.Device != InputDevice.Null) : (playerSlot.Device == InputDevice.Null));
