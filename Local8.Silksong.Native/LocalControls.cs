@@ -297,7 +297,7 @@ internal sealed class LocalControls
 		PlayerAction[] array = Actions(draft);
 		foreach (PlayerAction playerAction in array)
 		{
-			if (playerAction == action)
+			if (playerAction == action || SharedTabButton(draft, action, playerAction))
 			{
 				continue;
 			}
@@ -465,6 +465,7 @@ internal sealed class LocalControls
 				AliasBackButton(heroActions);
 			}
 			MirrorQuickMap(heroActions);
+			MirrorTabRight(heroActions);
 			heroActions.ClearInputState();
 			return heroActions;
 		}
@@ -506,6 +507,81 @@ internal sealed class LocalControls
 				}
 			}
 		}
+	}
+
+	// Like vanilla, the skill/tool button (RB) is also "next tab" in menus. It may share a binding with
+	// PaneRight; rescue ignores the shared binding (see RescueHeld) so using a tool never starts a rescue.
+	internal static bool SharedTabButton(HeroActions a, PlayerAction x, PlayerAction y)
+	{
+		if (x != a.PaneRight || y != a.QuickCast)
+		{
+			if (x == a.QuickCast)
+			{
+				return y == a.PaneRight;
+			}
+			return false;
+		}
+		return true;
+	}
+
+	internal static void MirrorTabRight(HeroActions a)
+	{
+		foreach (BindingSource binding in a.QuickCast.UnfilteredBindings.ToArray())
+		{
+			if (a.PaneRight.UnfilteredBindings.Any((BindingSource b) => Overlaps(b, binding)))
+			{
+				continue;
+			}
+			BindingSource? copy = binding switch
+			{
+				DeviceBindingSource d => new DeviceBindingSource(d.Control),
+				KeyBindingSource k => new KeyBindingSource(k.Control),
+				MouseBindingSource m => new MouseBindingSource(m.Control),
+				_ => null,
+			};
+			if (copy != null)
+			{
+				a.PaneRight.AddBinding(copy);
+			}
+		}
+	}
+
+	private static List<BindingSource> RescueBindings(HeroActions a)
+	{
+		return a.PaneRight.UnfilteredBindings.Where((BindingSource b) => !a.QuickCast.UnfilteredBindings.Any((BindingSource q) => Overlaps(b, q))).ToList();
+	}
+
+	internal static bool RescueHeld(HeroActions a, InputDevice device)
+	{
+		List<BindingSource> list = RescueBindings(a);
+		if (list.Count == 0)
+		{
+			if (device != InputDevice.Null && device.IsAttached)
+			{
+				return device.GetControl(InputControlType.RightStickButton).IsPressed;
+			}
+			return false;
+		}
+		return list.Any((BindingSource b) => (!(b is DeviceBindingSource) || device != InputDevice.Null) && b.GetState(device));
+	}
+
+	internal static string RescueHint(HeroActions a, InputDevice device)
+	{
+		bool controller = device != InputDevice.Null;
+		BindingSource? binding = RescueBindings(a).FirstOrDefault((BindingSource b) => controller == b is DeviceBindingSource);
+		if (binding is DeviceBindingSource d)
+		{
+			return ControllerLabels.Name(d.Control, device.DeviceStyle);
+		}
+		if (binding != null)
+		{
+			return binding.Name;
+		}
+		if (controller)
+		{
+			return ControllerLabels.Name(InputControlType.RightStickButton, device.DeviceStyle);
+		}
+		return Hint(a.PaneRight, device);
 	}
 
 	internal static void MirrorQuickMap(HeroActions a)
@@ -606,6 +682,7 @@ internal sealed class LocalControls
 		}
 		Validate(index, draft, controller);
 		MirrorQuickMap(draft);
+		MirrorTabRight(draft);
 		string text = draft.Save();
 		PlayerSlot playerSlot = session.Slots[index];
 		bool flag = playerSlot.Requested && (controller ? (playerSlot.Device != InputDevice.Null) : (playerSlot.Device == InputDevice.Null));

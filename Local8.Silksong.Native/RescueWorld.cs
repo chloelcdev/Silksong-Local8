@@ -27,7 +27,7 @@ internal class RescueWorld
 	{
 		if (p.Index != 0)
 		{
-			return LocalControls.Pressed(p.Actions.PaneRight, p.Device);
+			return LocalControls.RescueHeld(p.Actions, p.Device);
 		}
 		InputDevice inputDevice = EquipmentPanelInput.DeviceFor(s, p);
 		if (!Input.GetKey(s.Settings.RescueKey.Value))

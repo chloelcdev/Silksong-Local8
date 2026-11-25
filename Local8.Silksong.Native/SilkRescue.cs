@@ -162,7 +162,7 @@ internal sealed class SilkRescue : IDisposable
 	{
 		if (p.Index != 0)
 		{
-			return LocalControls.Hint(p.Actions.PaneRight, p.Device);
+			return LocalControls.RescueHint(p.Actions, p.Device);
 		}
 		InputDevice inputDevice = EquipmentPanelInput.DeviceFor(session, p);
 		if (inputDevice != InputDevice.Null && inputDevice.IsAttached)
