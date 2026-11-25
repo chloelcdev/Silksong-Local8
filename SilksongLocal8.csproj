@@ -3,6 +3,7 @@
     <GameDir>$(MSBuildThisFileDirectory)../..</GameDir>
     <GameManaged>$(GameDir)/Hollow Knight Silksong_Data/Managed</GameManaged>
     <BepInExCore>$(GameDir)/BepInEx/core</BepInExCore>
+    <InstallDir Condition="'$(InstallDir)' == ''">C:/Program Files (x86)/Steam/steamapps/common/Hollow Knight Silksong</InstallDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Nullable>annotations</Nullable>
     <NoWarn>$(NoWarn);CS8632;CS0436;MSB3277</NoWarn>
@@ -101,6 +102,6 @@
     </Reference>
   </ItemGroup>
   <Target Name="InstallPlugin" AfterTargets="Build" Condition="'$(Install)' == 'true'">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)/BepInEx/plugins/SilksongLocal8" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(InstallDir)/BepInEx/plugins/SilksongLocal8" />
   </Target>
 </Project>
