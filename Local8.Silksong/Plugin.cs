@@ -77,6 +77,7 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void Awake()
 	{
+		HangWatchdog.Start(ReportsDirectory);
 		menuKey = Config.Bind("Interface", "MenuKey", new KeyboardShortcut(KeyCode.F8), "Abre el menú cooperativo.");
 		EnsureTrace();
 		CreateSession();
@@ -154,6 +155,7 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void Update()
 	{
+		HangWatchdog.Beat(GameManager.SilentInstance ? GameManager.SilentInstance.sceneName : null, null);
 		RefreshDisplay();
 		UpdateTitleInput();
 		if (display.Interactive && afterTitleRelease != null && !titleInput.Held)
@@ -379,6 +381,7 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void OnApplicationFocus(bool focused)
 	{
+		HangWatchdog.Suspend(!focused);
 		RefreshDisplay(focused);
 		if (display.Interactive && cursorHeld)
 		{
@@ -391,6 +394,7 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void OnApplicationPause(bool paused)
 	{
+		HangWatchdog.Suspend(paused);
 		applicationPaused = paused;
 		RefreshDisplay();
 	}

@@ -7570,6 +7570,7 @@ internal sealed class NativeHooks : IDisposable
 	private static bool ScopePrefix(object __instance, MethodBase __originalMethod, out NativeContext.Lease __state)
 	{
 		__state = default;
+		HangWatchdog.Mark(__originalMethod, __instance);
 		LocalSession active = LocalSession.Active;
 		if (active == null)
 		{
@@ -7960,6 +7961,7 @@ internal sealed class NativeHooks : IDisposable
 	private static bool FsmEventPrefix(object __instance, MethodBase __originalMethod, object[] __args, out NativeContext.Lease __state)
 	{
 		__state = default;
+		HangWatchdog.Mark(__originalMethod, __instance);
 		LocalSession active = LocalSession.Active;
 		if (active == null)
 		{
