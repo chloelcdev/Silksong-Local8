@@ -57,6 +57,10 @@ internal sealed class GroupCamera
 
 	private float lookVelocity;
 
+	private float offscreenSince = -1f;
+
+	private float offscreenLogged = -100f;
+
 	private float planeDistance;
 
 	private float settling;
@@ -330,10 +334,16 @@ internal sealed class GroupCamera
 			settling = Mathf.Max(0f, settling - Time.deltaTime);
 		}
 		Vector2 vector = (c.camTarget ? c.camTarget.GetCameraOffset() : Vector2.zero);
-		CameraFramingSettings settings = new CameraFramingSettings(num, normalHalf, session.Settings.AutomaticZoom.Value ? session.Settings.MaxZoom.Value : 1f, session.Settings.MarginX.Value, session.Settings.MarginY.Value, session.Settings.CameraSmooth.Value, session.Settings.CameraStability.Value, vector.y);
+		// Comfort zone: margins scale with the view so players stay inside its middle ComfortZone share;
+		// the old fixed MarginX/MarginY (2.8/2.1 units) only act as a minimum.
+		float outside = 1f - Mathf.Clamp(session.Settings.ComfortZone.Value, 0.4f, 0.9f);
+		float marginX = Mathf.Min(6f, Mathf.Max(session.Settings.MarginX.Value, outside * normalHalf * num));
+		float marginY = Mathf.Min(5f, Mathf.Max(session.Settings.MarginY.Value, outside * 0.9f * normalHalf));
+		CameraFramingSettings settings = new CameraFramingSettings(num, normalHalf, session.Settings.AutomaticZoom.Value ? session.Settings.MaxZoom.Value : 1f, marginX, marginY, session.Settings.CameraSmooth.Value, session.Settings.CameraStability.Value, vector.y, session.Settings.LeaderBias.Value);
 		CameraPose cameraPose = framing.Step(participants, num2, new CameraPose(nativePosition.x, nativePosition.y, normalHalf), room, area, settings, Time.deltaTime, settling > 0f, entry.Get());
 		if (framing.Ready && cameraPose.Finite)
 		{
+			WatchOffscreen(num2, cameraPose.Half, settings.Ratio * normalHalf);
 			half = (float)cameraPose.Half;
 			float lookTarget = LookTarget(c, lookDown, lookUp, num2, (float)cameraPose.Y, half, room);
 			lookOffset = Mathf.SmoothDamp(lookOffset, lookTarget, ref lookVelocity, 0.15f, float.PositiveInfinity, Time.deltaTime);
@@ -345,6 +355,27 @@ internal sealed class GroupCamera
 			position = new Vector3((float)cameraPose.X, (float)cameraPose.Y + lookOffset, nativePosition.z);
 			initialized = true;
 			Publish(c);
+		}
+	}
+
+	// Diagnostic: a framed player has been (partly) off screen for a while. Reports whether the camera
+	// was already at its zoom cap (players simply too far apart) or should have zoomed but did not.
+	private void WatchOffscreen(int framed, double poseHalf, double cap)
+	{
+		if (framing.Visible >= framed)
+		{
+			offscreenSince = -1f;
+			return;
+		}
+		float now = Time.unscaledTime;
+		if (offscreenSince < 0f)
+		{
+			offscreenSince = now;
+		}
+		else if (now - offscreenSince > 1.5f && now - offscreenLogged > 10f)
+		{
+			offscreenLogged = now;
+			session.ReportFlow("camera", "framed player off screen for " + (now - offscreenSince).ToString("0.0") + " s; visible=" + framing.Visible + "/" + framed + " half=" + poseHalf.ToString("0.00") + " cap=" + cap.ToString("0.00") + ((poseHalf >= cap - 0.05) ? " (at zoom cap)" : " (NOT at cap: framing lagged)"));
 		}
 	}
 

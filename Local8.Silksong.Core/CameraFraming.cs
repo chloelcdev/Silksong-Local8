@@ -173,14 +173,18 @@ internal sealed class CameraFraming
 		double val3 = PartyMath.HalfHeight(num5, num7, num6, num8, settings.Aspect, settings.Normal, settings.Ratio, room.MaxX - room.MinX, room.MaxY - room.MinY, settings.MarginX, settings.MarginY);
 		double target = (num + num3) * 0.5 + PartyMath.Clamp(num9 * 0.12, -1.8, 1.8);
 		double target2 = (num2 + num4) * 0.5 + 1.0 + PartyMath.Clamp(num10 * 0.06, -0.6, 1.0);
+		// Frame the group: aim at the middle of everyone being framed and only lean toward the progress
+		// leader (LeaderBias). Snapping to the leader left the other player hugging the screen edge.
 		for (int j = 0; j < count; j++)
 		{
 			if (actors[j].Handle == leader && (mask & (1 << leader.Slot)) != 0)
 			{
 				CameraActor cameraActor2 = actors[j];
 				CameraVelocityHint cameraVelocityHint2 = hints[leader.Slot];
-				target = (cameraActor2.Box.MinX + cameraActor2.Box.MaxX) * 0.5 + PartyMath.Clamp(cameraVelocityHint2.VX * 0.12, -1.8, 1.8);
-				target2 = (cameraActor2.Box.MinY + cameraActor2.Box.MaxY) * 0.5 + 1.0 + PartyMath.Clamp(cameraVelocityHint2.VY * 0.06, -0.6, 1.0);
+				double leadX = (cameraActor2.Box.MinX + cameraActor2.Box.MaxX) * 0.5 + PartyMath.Clamp(cameraVelocityHint2.VX * 0.12, -1.8, 1.8);
+				double leadY = (cameraActor2.Box.MinY + cameraActor2.Box.MaxY) * 0.5 + 1.0 + PartyMath.Clamp(cameraVelocityHint2.VY * 0.06, -0.6, 1.0);
+				target += (leadX - target) * settings.LeaderBias;
+				target2 += (leadY - target2) * settings.LeaderBias;
 				break;
 			}
 		}
@@ -206,7 +210,10 @@ internal sealed class CameraFraming
 		double x = motionX.Step(target, settings.Smooth, dt, settling ? 22.0 : Math.Max(16.0, Math.Min(40.0, num11 + 4.0)));
 		double y = motionY.Step(target2, settings.Smooth, dt, settling ? 22.0 : Math.Max(14.0, Math.Min(36.0, num12 + 4.0)));
 		double num15 = CameraFramingGeometry.Required(box2, x, y, settings.Aspect);
-		val3 = Math.Max(val3, Math.Min(cap, num15 + 0.45));
+		// Hard fit at the (lagging) camera position: keep at least half the comfort margin to the edge,
+		// instead of letting a player reach the border before zooming out.
+		double comfort = Math.Max(Math.Max(y - box2.MinY, box2.MaxY - y) + settings.MarginY * 0.5, (Math.Max(x - box2.MinX, box2.MaxX - x) + settings.MarginX * 0.5) / settings.Aspect);
+		val3 = Math.Max(val3, Math.Min(cap, Math.Max(num15 + 0.45, comfort)));
 		if (settling)
 		{
 			val3 = Math.Max(val3, Pose.Half);

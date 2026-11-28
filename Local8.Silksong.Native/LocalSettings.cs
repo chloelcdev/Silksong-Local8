@@ -65,6 +65,10 @@ internal sealed class LocalSettings
 
 	internal readonly ConfigEntry<float> LookDistance;
 
+	internal readonly ConfigEntry<float> ComfortZone;
+
+	internal readonly ConfigEntry<float> LeaderBias;
+
 	internal readonly ConfigEntry<bool> PrepareOnLoad;
 
 	internal readonly ConfigEntry<bool> InstallHooksAtStartup;
@@ -154,6 +158,8 @@ internal sealed class LocalSettings
 		MarginX = Float(config, "Camera", "HorizontalMargin", 2.8f, 1f, 6f);
 		MarginY = Float(config, "Camera", "VerticalMargin", 2.1f, 1f, 5f);
 		LookDistance = config.Bind("Camera", "LookDistance", 6f, new ConfigDescription("How far the shared camera pans when a player holds up/down to look (vanilla is 6). 0 disables.", new AcceptableValueRange<float>(0f, 10f)));
+		ComfortZone = config.Bind("Camera", "ComfortZone", 0.65f, new ConfigDescription("Share of the screen players are kept inside before the shared camera zooms out (0.65 = the middle 65%). Lower zooms out sooner.", new AcceptableValueRange<float>(0.4f, 0.9f)));
+		LeaderBias = config.Bind("Camera", "LeaderBias", 0.25f, new ConfigDescription("How far the shared camera leans from the middle of the group toward whoever is furthest ahead (0 = exact middle, 1 = follow the leader).", new AcceptableValueRange<float>(0f, 1f)));
 		PrepareOnLoad = config.Bind("Controllers", "PrepareCoopOnLoad", true, "Install the co-op hooks right after a save loads (one short hitch at load) so joining later is instant instead of freezing for several seconds.");
 		InstallHooksAtStartup = config.Bind("Performance", "InstallHooksAtStartup", true, "Apply the co-op patches a few at a time during the intro and title screen instead of all at once when co-op starts. Turn off only to diagnose a startup problem.");
 		Lighting = config.Bind("Visuals", "AmbientLighting", 0, new ConfigDescription("0: una luz ambiental compartida (P1). 1: repartir intensidad entre las Hornets.", new AcceptableValueRange<int>(0, 1)));
@@ -340,6 +346,8 @@ internal sealed class LocalSettings
 		MarginX.Value = 2.8f;
 		MarginY.Value = 2.1f;
 		LookDistance.Value = 6f;
+		ComfortZone.Value = 0.65f;
+		LeaderBias.Value = 0.25f;
 	}
 
 	internal void ResetInterface()

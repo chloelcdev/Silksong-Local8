@@ -18,7 +18,9 @@ internal readonly struct CameraFramingSettings
 
 	internal readonly double AuthoredY;
 
-	internal CameraFramingSettings(double aspect, double normal, double ratio, double marginX, double marginY, double smooth, double stability, double authoredY = 0.0)
+	internal readonly double LeaderBias;
+
+	internal CameraFramingSettings(double aspect, double normal, double ratio, double marginX, double marginY, double smooth, double stability, double authoredY = 0.0, double leaderBias = 0.25)
 	{
 		Aspect = aspect;
 		Normal = normal;
@@ -28,5 +30,6 @@ internal readonly struct CameraFramingSettings
 		Smooth = CameraFrameRules.Setting(smooth, 0.26, 0.08, 0.6);
 		Stability = CameraFrameRules.Setting(stability, 0.8, 0.0, 1.0);
 		AuthoredY = (PartyMath.Finite(authoredY) ? authoredY : 0.0);
+		LeaderBias = CameraFrameRules.Setting(leaderBias, 0.25, 0.0, 1.0);
 	}
 }
