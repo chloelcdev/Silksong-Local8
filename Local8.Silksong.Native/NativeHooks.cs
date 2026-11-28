@@ -7259,6 +7259,32 @@ internal sealed class NativeHooks : IDisposable
 			{
 				h4.Patch(corePlay, null, new HarmonyMethod(AccessTools.Method(typeof(NativeHooks), "CorePlayPostfix")));
 			});
+			// Movement/visibility breadcrumbs (MovementDiagnostics).
+			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
+			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");
+			MethodInfo hazardRespawn = AccessTools.Method(typeof(HeroController), "HazardRespawn");
+			Harmony h5 = harmony;
+			if (doorTouch != null)
+			{
+				Apply(doorTouch, () =>
+				{
+					h5.Patch(doorTouch, new HarmonyMethod(AccessTools.Method(typeof(MovementDiagnostics), "DoorTouched")));
+				});
+			}
+			if (hazardDeath != null)
+			{
+				Apply(hazardDeath, () =>
+				{
+					h5.Patch(hazardDeath, new HarmonyMethod(AccessTools.Method(typeof(MovementDiagnostics), "HazardDeath")));
+				});
+			}
+			if (hazardRespawn != null)
+			{
+				Apply(hazardRespawn, () =>
+				{
+					h5.Patch(hazardRespawn, new HarmonyMethod(AccessTools.Method(typeof(MovementDiagnostics), "HazardRespawn")));
+				});
+			}
 			// Scripted-sequence mirroring (SequenceMirror): repeat hero-targeted actions for followers.
 			Type[] mirrorTypes = new Type[5]
 			{
