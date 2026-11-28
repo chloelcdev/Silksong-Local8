@@ -1,5 +1,15 @@
 ![Silksong Local8 — 8-player co-op](https://github.com/user-attachments/assets/40c5edf0-326a-45aa-995b-318024948546)
 
+> **About this fork:** the upstream repository publishes only release DLLs. This fork contains full C# source for
+> SilksongLocal8 `0.145.0-preview147`, recovered with ILSpy (MIT licence, see below), plus our own fixes on top:
+> faster hook installation (no join/exit-to-menu freezes), camera look up/down and comfort-zone framing,
+> cocoon rosary recovery for any player, P2 quick map and Start-to-join, scene-script/weakness fixes, and a
+> one-controller testing mode. See the commit history for details.
+>
+> **Building:** put this folder at `<game>/Modding/SilksongLocal8` (the project references the game's
+> `Hollow Knight Silksong_Data/Managed` and `BepInEx/core` two levels up), then run
+> `dotnet build -c Release` (add `-p:Install=true` to copy the DLL into `BepInEx/plugins/SilksongLocal8`).
+
 # Silksong Local8
 
 **Experimental public beta · Local co-op for up to 8 players**
