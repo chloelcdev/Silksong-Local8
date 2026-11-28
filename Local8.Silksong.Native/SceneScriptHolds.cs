@@ -108,6 +108,15 @@ internal static class SceneScriptHolds
 		return false;
 	}
 
+	internal static string? HolderOf(PlayerSlot p)
+	{
+		if (!holds.TryGetValue(p, out Hold value))
+		{
+			return null;
+		}
+		return value.Name;
+	}
+
 	internal static void Clear()
 	{
 		holds.Clear();

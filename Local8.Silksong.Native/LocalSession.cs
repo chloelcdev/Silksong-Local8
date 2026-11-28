@@ -1169,6 +1169,14 @@ internal sealed class LocalSession : IDisposable
 
 	private void Spawn(PlayerSlot p)
 	{
+		try
+		{
+			SceneHeroBindings.AdoptRunningScripts(this, p);
+		}
+		catch (Exception ex)
+		{
+			ReportFlow("scene-hero", "adopting running scene scripts failed: " + ex.GetBaseException().Message, p.Index + 1);
+		}
 		if (!Landing.JoinPoint(p, out var point))
 		{
 			Status = "Buscando suelo";

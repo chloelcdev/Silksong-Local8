@@ -8029,7 +8029,55 @@ internal sealed class NativeHooks : IDisposable
 		return true;
 	}
 
-	private static bool ControlTracePrefix(HeroController __instance, MethodBase __originalMethod, out NativeContext.Lease __state)
+	// A scene script that took "the hero" before co-op bound (Tut_01's lying-down intro) is not bound to
+	// any player, so its closing RegainControl followed whatever context it ran in and could land on a
+	// free P2 while P1 stayed on the ground. A scene-script RegainControl aimed at a player who is not
+	// held, while exactly one other player is held (and not resting at a bench), goes to that player,
+	// and the script is bound to them for the rest of its run.
+	private static bool RedirectSceneRegain(LocalSession active, HeroController hero, PlayerSlot receiver, Fsm? machine, MethodBase method, object[] args)
+	{
+		if (machine == null || hero.controlReqlinquished || !machine.GameObject || active.Resolve(machine.GameObject) != null || active.InteractionRouting.HasBinding(machine))
+		{
+			return false;
+		}
+		PlayerSlot? held = null;
+		int count = 0;
+		foreach (PlayerSlot slot in active.Slots)
+		{
+			if (slot != receiver && slot.Requested && active.IsCurrent(slot) && (bool)slot.Hero && slot.Hero.controlReqlinquished && slot.Data != null && !slot.Data.atBench)
+			{
+				held = slot;
+				count++;
+			}
+		}
+		if (count != 1 || held == null)
+		{
+			return false;
+		}
+		// Leave players alone who are held by an interaction (dialogue, shop, bench) or by another script.
+		string? otherScript = SceneScriptHolds.HolderOf(held);
+		if ((bool)InteractManager.BlockingInteractable || GenericMessageCanvas.IsActive || (otherScript != null && otherScript != machine.GameObject.name + "/" + machine.Name))
+		{
+			active.ReportFlow("control", "scene script " + machine.GameObject.name + "/" + machine.Name + " regained free P" + (receiver.Index + 1) + " while P" + (held.Index + 1) + " is held by " + (otherScript ?? "an interaction") + "; not redirected", held.Index + 1);
+			return false;
+		}
+		active.ReportFlow("control", "scene script " + machine.GameObject.name + "/" + machine.Name + " state=" + machine.ActiveStateName + " returned control to free P" + (receiver.Index + 1) + "; redirected to held P" + (held.Index + 1), held.Index + 1);
+		try
+		{
+			ActorFsmOwnership.BindScene(active, held, machine);
+		}
+		catch (Exception ex)
+		{
+			active.ReportFlow("control", "could not bind redirected scene script: " + ex.GetBaseException().Message, held.Index + 1);
+		}
+		using (active.Context.Enter(held))
+		{
+			method.Invoke(held.Hero, args);
+		}
+		return true;
+	}
+
+	private static bool ControlTracePrefix(HeroController __instance, MethodBase __originalMethod, object[] __args, out NativeContext.Lease __state)
 	{
 		LocalSession active = LocalSession.Active;
 		if (active != null && active.Trace?.Enabled == true && ((__originalMethod.Name == "RegainControl") ? __instance.controlReqlinquished : (!__instance.controlReqlinquished)))
@@ -8056,6 +8104,10 @@ internal sealed class NativeHooks : IDisposable
 			if (playerSlot2 != null)
 			{
 				NativeControlOwners.CaptureCurrent(active, playerSlot2, __originalMethod.Name);
+				if (__originalMethod.Name == "RegainControl" && RedirectSceneRegain(active, __instance, playerSlot2, executingMachine, __originalMethod, __args))
+				{
+					return false;
+				}
 				if (__originalMethod.Name == "RegainControl")
 				{
 					PartyFleaGames fleaGames = active.FleaGames;

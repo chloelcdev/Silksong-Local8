@@ -164,6 +164,58 @@ internal static class SceneHeroBindings
 		return true;
 	}
 
+	// Before a guest spawns: a scene script that is already running, holds the only held player, has no
+	// owner yet and will hand control back (RegainControl) belongs to that player. Binding it now keeps
+	// all of its hero actions (animations, bind, regain) on that Hornet instead of the newcomer. Covers
+	// scripts that took control before co-op bound, e.g. Tut_01's opening where Hornet lies on her side.
+	internal static void AdoptRunningScripts(LocalSession session, PlayerSlot joining)
+	{
+		PlayerSlot? held = null;
+		int count = 0;
+		foreach (PlayerSlot slot in session.Slots)
+		{
+			if (slot != joining && slot.Requested && session.IsCurrent(slot) && (bool)slot.Hero && slot.Hero.controlReqlinquished && slot.Data != null && !slot.Data.atBench)
+			{
+				held = slot;
+				count++;
+			}
+		}
+		if (count != 1 || held == null)
+		{
+			return;
+		}
+		foreach (PlayMakerFSM item in PlayMakerFSM.FsmList.ToArray())
+		{
+			Fsm fsm = (((object)item == null || !item) ? null : item.Fsm);
+			if (fsm == null || !fsm.Started || fsm.Finished || fsm.ActiveState == null || fsm.ActiveStateName == fsm.StartState || !item.gameObject.activeInHierarchy || session.Resolve(item.gameObject) != null || session.InteractionRouting.HasBinding(fsm) || ActorFsmOwnership.TryOwner(session, fsm, out PlayerSlot _))
+			{
+				continue;
+			}
+			bool regains = false;
+			FsmState[] array = fsm.States ?? Array.Empty<FsmState>();
+			foreach (FsmState state in array)
+			{
+				foreach (FsmStateAction action in state.Actions ?? Array.Empty<FsmStateAction>())
+				{
+					if (Method(action) == "RegainControl")
+					{
+						regains = true;
+						break;
+					}
+				}
+				if (regains)
+				{
+					break;
+				}
+			}
+			if (regains)
+			{
+				ActorFsmOwnership.BindScene(session, held, fsm);
+				session.ReportFlow("scene-hero", "adopted running scene script " + item.gameObject.name + "/" + fsm.Name + " state=" + fsm.ActiveStateName + " for held P" + (held.Index + 1) + " before P" + (joining.Index + 1) + " spawned", held.Index + 1);
+			}
+		}
+	}
+
 	// Discovery resolves the FSM's hero references through the current player context. When a player
 	// joins while a weakness/intro script is already running on another Hornet (Tut_01's lying-down
 	// intro, the stumbles), discovery ran in the joiner's context and bound the script to the joiner:
