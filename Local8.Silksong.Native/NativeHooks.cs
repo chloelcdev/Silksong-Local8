@@ -7221,6 +7221,19 @@ internal sealed class NativeHooks : IDisposable
 		Named(typeof(CameraController), "LateUpdate", "CameraPrefix", "CameraPostfix");
 		if (!planning && harmony != null)
 		{
+			// Direct patch: QueueInteraction is already claimed by a generic scan (see Local8-native-hooks.txt).
+			MethodInfo queue = AccessTools.Method(typeof(InteractableBase), "QueueInteraction");
+			Harmony h2 = harmony;
+			Apply(queue, () =>
+			{
+				h2.Patch(queue, new HarmonyMethod(AccessTools.Method(typeof(SceneScriptHolds), "QueuePrefix"))
+				{
+					priority = 900
+				});
+			});
+		}
+		if (!planning && harmony != null)
+		{
 			// Added directly (not via Patch) so it still applies if a generic scan already claimed this method.
 			MethodInfo cocoon = AccessTools.Method(typeof(HeroController), "CocoonBroken", new Type[2]
 			{

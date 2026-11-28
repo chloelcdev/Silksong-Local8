@@ -84,6 +84,7 @@ internal static class NativeControlOwners
 		{
 			return;
 		}
+		SceneScriptHolds.Note(session, receiver, fsm, method);
 		string before = ActorFsmOwnership.Describe(session, fsm);
 		if (action.State == null || fsm.ActiveState != action.State)
 		{

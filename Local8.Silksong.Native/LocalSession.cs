@@ -2106,6 +2106,7 @@ internal sealed class LocalSession : IDisposable
 			Cleanup(Memories.Clear);
 			Cleanup(StoryEquipment.Clear);
 			Cleanup(Deliveries.Clear);
+			Cleanup(SceneScriptHolds.Clear);
 		}
 		finally
 		{
