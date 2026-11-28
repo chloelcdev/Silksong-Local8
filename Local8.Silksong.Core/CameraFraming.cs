@@ -184,7 +184,9 @@ internal sealed class CameraFraming
 				double leadX = (cameraActor2.Box.MinX + cameraActor2.Box.MaxX) * 0.5 + PartyMath.Clamp(cameraVelocityHint2.VX * 0.12, -1.8, 1.8);
 				double leadY = (cameraActor2.Box.MinY + cameraActor2.Box.MaxY) * 0.5 + 1.0 + PartyMath.Clamp(cameraVelocityHint2.VY * 0.06, -0.6, 1.0);
 				target += (leadX - target) * settings.LeaderBias;
-				target2 += (leadY - target2) * settings.LeaderBias;
+				// Lean only a third as much vertically: leaning up toward a player on a higher ledge pushed
+				// the lower player (mid-jump over a pit) against the bottom edge.
+				target2 += (leadY - target2) * settings.LeaderBias * 0.35;
 				break;
 			}
 		}
@@ -212,7 +214,7 @@ internal sealed class CameraFraming
 		double num15 = CameraFramingGeometry.Required(box2, x, y, settings.Aspect);
 		// Hard fit at the (lagging) camera position: keep at least half the comfort margin to the edge,
 		// instead of letting a player reach the border before zooming out.
-		double comfort = Math.Max(Math.Max(y - box2.MinY, box2.MaxY - y) + settings.MarginY * 0.5, (Math.Max(x - box2.MinX, box2.MaxX - x) + settings.MarginX * 0.5) / settings.Aspect);
+		double comfort = Math.Max(Math.Max(y - box2.MinY, box2.MaxY - y) + settings.MarginY * 0.8, (Math.Max(x - box2.MinX, box2.MaxX - x) + settings.MarginX * 0.5) / settings.Aspect);
 		val3 = Math.Max(val3, Math.Min(cap, Math.Max(num15 + 0.45, comfort)));
 		if (settling)
 		{

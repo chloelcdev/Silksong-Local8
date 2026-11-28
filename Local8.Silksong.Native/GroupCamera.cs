@@ -338,7 +338,8 @@ internal sealed class GroupCamera
 		// the old fixed MarginX/MarginY (2.8/2.1 units) only act as a minimum.
 		float outside = 1f - Mathf.Clamp(session.Settings.ComfortZone.Value, 0.4f, 0.9f);
 		float marginX = Mathf.Min(6f, Mathf.Max(session.Settings.MarginX.Value, outside * normalHalf * num));
-		float marginY = Mathf.Min(5f, Mathf.Max(session.Settings.MarginY.Value, outside * 0.9f * normalHalf));
+		// Vertical gets proportionally more room: platforming players need to see above and below them.
+		float marginY = Mathf.Min(5f, Mathf.Max(session.Settings.MarginY.Value, outside * 1.3f * normalHalf));
 		CameraFramingSettings settings = new CameraFramingSettings(num, normalHalf, session.Settings.AutomaticZoom.Value ? session.Settings.MaxZoom.Value : 1f, marginX, marginY, session.Settings.CameraSmooth.Value, session.Settings.CameraStability.Value, vector.y, session.Settings.LeaderBias.Value);
 		CameraPose cameraPose = framing.Step(participants, num2, new CameraPose(nativePosition.x, nativePosition.y, normalHalf), room, area, settings, Time.deltaTime, settling > 0f, entry.Get());
 		if (framing.Ready && cameraPose.Finite)
