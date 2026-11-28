@@ -600,7 +600,7 @@ internal sealed class NativeHooks : IDisposable
 
 	private readonly Harmony? harmony;
 
-	private readonly LocalSession s;
+	private readonly LocalSession? s;
 
 	private readonly bool planning;
 
@@ -6397,7 +6397,137 @@ internal sealed class NativeHooks : IDisposable
 		}
 	}
 
-	internal NativeHooks(LocalSession s, bool planning = false)
+	// ---- Process-lifetime, frame-sliced installation -------------------------------------------
+	// Installing ~3400 Harmony patches costs ~2 ms each. Doing it in one frame when co-op binds (and
+	// unpatching on exit to menu) froze the game for 10-20 s. Instead the hook plan is built once at
+	// startup, applied a few patches per frame while the intro/title screen runs, and never removed.
+	// Every callback is a no-op while LocalSession.Active is null, so live hooks outside a session
+	// are inert. EnsureInstalled() flushes whatever is left if a save is entered before it finishes.
+	private static NativeHooks? shared;
+
+	private readonly Queue<KeyValuePair<MethodBase, Action>> deferred = new Queue<KeyValuePair<MethodBase, Action>>();
+
+	private bool deferring;
+
+	private int appliedCount;
+
+	private int failedCount;
+
+	private int sliceFrames;
+
+	private double applyMilliseconds;
+
+	private static BepInEx.Logging.ManualLogSource? hookLog;
+
+	internal static bool StartupInstallStarted => shared != null;
+
+	internal static int PendingCount => shared?.deferred.Count ?? 0;
+
+	internal static string InstallStatus => (shared == null) ? "not started" : (shared.appliedCount + " applied, " + shared.deferred.Count + " pending, " + shared.failedCount + " failed");
+
+	internal static void BeginStartupInstall(BepInEx.Logging.ManualLogSource log)
+	{
+		if (shared != null)
+		{
+			return;
+		}
+		hookLog = log;
+		Stopwatch stopwatch = Stopwatch.StartNew();
+		NativeHooks nativeHooks = new NativeHooks(null);
+		nativeHooks.deferring = true;
+		nativeHooks.Install();
+		shared = nativeHooks;
+		log.LogInfo("HOOKS planned " + nativeHooks.deferred.Count + " patches in " + stopwatch.ElapsedMilliseconds + " ms; applying in the background");
+	}
+
+	// Applies queued patches until the frame budget is spent.
+	internal static void Step(double budgetMilliseconds)
+	{
+		NativeHooks nativeHooks = shared;
+		if (nativeHooks == null || nativeHooks.deferred.Count == 0)
+		{
+			return;
+		}
+		nativeHooks.sliceFrames++;
+		Stopwatch stopwatch = Stopwatch.StartNew();
+		do
+		{
+			nativeHooks.ApplyNext();
+		}
+		while (nativeHooks.deferred.Count > 0 && stopwatch.Elapsed.TotalMilliseconds < budgetMilliseconds);
+		nativeHooks.applyMilliseconds += stopwatch.Elapsed.TotalMilliseconds;
+		if (nativeHooks.deferred.Count == 0)
+		{
+			nativeHooks.Finished("background");
+		}
+	}
+
+	// Called when co-op binds: returns the process-wide hooks, finishing any queued patches now.
+	internal static NativeHooks EnsureInstalled(LocalSession session)
+	{
+		NativeHooks nativeHooks = shared;
+		if (nativeHooks == null)
+		{
+			nativeHooks = (shared = new NativeHooks(session));
+			Stopwatch stopwatch = Stopwatch.StartNew();
+			nativeHooks.Install();
+			hookLog?.LogWarning("HOOKS startup install had not begun; installed " + nativeHooks.appliedCount + " patches synchronously in " + stopwatch.ElapsedMilliseconds + " ms");
+			return nativeHooks;
+		}
+		if (nativeHooks.deferred.Count > 0)
+		{
+			int count = nativeHooks.deferred.Count;
+			Stopwatch stopwatch2 = Stopwatch.StartNew();
+			while (nativeHooks.deferred.Count > 0)
+			{
+				nativeHooks.ApplyNext();
+			}
+			nativeHooks.applyMilliseconds += stopwatch2.Elapsed.TotalMilliseconds;
+			hookLog?.LogWarning("HOOKS save entered before background install finished; flushed " + count + " patches synchronously in " + stopwatch2.ElapsedMilliseconds + " ms (this is the load hitch)");
+			nativeHooks.Finished("flush");
+		}
+		nativeHooks.deferring = false;
+		return nativeHooks;
+	}
+
+	private void ApplyNext()
+	{
+		KeyValuePair<MethodBase, Action> keyValuePair = deferred.Dequeue();
+		try
+		{
+			keyValuePair.Value();
+			appliedCount++;
+		}
+		catch (Exception ex)
+		{
+			failedCount++;
+			if (failedCount <= 20)
+			{
+				hookLog?.LogWarning("HOOKS failed to patch " + keyValuePair.Key?.DeclaringType?.FullName + "." + keyValuePair.Key?.Name + ": " + ex.GetBaseException().Message);
+			}
+		}
+	}
+
+	private void Finished(string how)
+	{
+		deferring = false;
+		hookLog?.LogInfo("HOOKS install complete (" + how + "): " + appliedCount + " applied, " + failedCount + " failed, " + applyMilliseconds.ToString("0") + " ms of patching over " + sliceFrames + " frames");
+	}
+
+	private void Apply(MethodBase method, Action patch)
+	{
+		if (deferring)
+		{
+			deferred.Enqueue(new KeyValuePair<MethodBase, Action>(method, patch));
+		}
+		else
+		{
+			patch();
+			appliedCount++;
+		}
+	}
+
+	internal NativeHooks(LocalSession? s, bool planning = false)
 	{
 		this.s = s;
 		this.planning = planning;
@@ -6435,7 +6565,11 @@ internal sealed class NativeHooks : IDisposable
 			}
 			else
 			{
-				harmony.Patch(method, (prefix == null) ? null : new HarmonyMethod(Callback(prefix)), (postfix == null) ? null : new HarmonyMethod(Callback(postfix)), (transpiler == null) ? null : new HarmonyMethod(Callback(transpiler)), (finalizer == null) ? null : new HarmonyMethod(Callback(finalizer)), null);
+				Harmony h = harmony;
+				Apply(method, () =>
+				{
+					h.Patch(method, (prefix == null) ? null : new HarmonyMethod(Callback(prefix)), (postfix == null) ? null : new HarmonyMethod(Callback(postfix)), (transpiler == null) ? null : new HarmonyMethod(Callback(transpiler)), (finalizer == null) ? null : new HarmonyMethod(Callback(finalizer)), null);
+				});
 			}
 		}
 	}
@@ -7088,13 +7222,18 @@ internal sealed class NativeHooks : IDisposable
 		if (!planning && harmony != null)
 		{
 			// Added directly (not via Patch) so it still applies if a generic scan already claimed this method.
-			harmony.Patch(AccessTools.Method(typeof(HeroController), "CocoonBroken", new Type[2]
+			MethodInfo cocoon = AccessTools.Method(typeof(HeroController), "CocoonBroken", new Type[2]
 			{
 				typeof(bool),
 				typeof(bool)
-			}), new HarmonyMethod(AccessTools.Method(typeof(PartyCocoon), "BrokenPrefix"))
+			});
+			Harmony h = harmony;
+			Apply(cocoon, () =>
 			{
-				priority = 800
+				h.Patch(cocoon, new HarmonyMethod(AccessTools.Method(typeof(PartyCocoon), "BrokenPrefix"))
+				{
+					priority = 800
+				});
 			});
 		}
 		array = new string[4] { "SnapTo", "SnapToY", "PositionToHero", "PositionToHeroInstant" };

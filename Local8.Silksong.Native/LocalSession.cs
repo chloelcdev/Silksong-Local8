@@ -429,8 +429,7 @@ internal sealed class LocalSession : IDisposable
 		try
 		{
 			expected = Profiles.BeginCampaign();
-			hooks = new NativeHooks(this);
-			hooks.Install();
+			hooks = NativeHooks.EnsureInstalled(this);
 			BindBody(Primary);
 			Context.RefreshPrimaryInput();
 			Bound = true;
@@ -455,7 +454,7 @@ internal sealed class LocalSession : IDisposable
 				Appearance.Reset();
 				try
 				{
-					hooks?.Dispose();
+					// Hooks are process-lifetime (see NativeHooks.EnsureInstalled); unpatching took ~10 s.
 				}
 				finally
 				{
@@ -2115,10 +2114,7 @@ internal sealed class LocalSession : IDisposable
 			}
 			try
 			{
-				Cleanup(() =>
-				{
-					hooks?.Dispose();
-				});
+				// Hooks stay installed for the whole process: unpatching ~3400 methods froze exit-to-menu.
 			}
 			finally
 			{

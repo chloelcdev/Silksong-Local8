@@ -132,6 +132,37 @@ public sealed class Plugin : BaseUnityPlugin
 		}
 	}
 
+	private bool hookInstallBegun;
+
+	private void StepHookInstall()
+	{
+		if (session == null || unavailable)
+		{
+			return;
+		}
+		if (!hookInstallBegun)
+		{
+			hookInstallBegun = true;
+			if (!session.Settings.InstallHooksAtStartup.Value)
+			{
+				Logger.LogInfo("HOOKS startup install disabled; patches will be applied when co-op binds");
+				return;
+			}
+			try
+			{
+				NativeHooks.BeginStartupInstall(Logger);
+			}
+			catch (Exception ex)
+			{
+				Logger.LogError("HOOKS could not plan the startup install (will install when co-op binds): " + ex);
+			}
+			return;
+		}
+		GameManager silentInstance = GameManager.SilentInstance;
+		bool flag = (bool)silentInstance && silentInstance.IsGameplayScene() && silentInstance.GameState == GameState.PLAYING;
+		NativeHooks.Step(flag ? 2.5 : 14.0);
+	}
+
 	private int tickFailures;
 
 	private readonly System.Collections.Generic.HashSet<string> loggedTickErrors = new System.Collections.Generic.HashSet<string>();
@@ -155,6 +186,7 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void Update()
 	{
+		StepHookInstall();
 		HangWatchdog.Beat(GameManager.SilentInstance ? GameManager.SilentInstance.sceneName : null, null);
 		RefreshDisplay();
 		UpdateTitleInput();
