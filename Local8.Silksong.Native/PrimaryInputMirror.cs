@@ -15,9 +15,28 @@ internal static class PrimaryInputMirror
 	{
 		internal readonly PlayerAction Source;
 
-		internal MirrorBinding(PlayerAction source)
+		// Read only the source's own (non-mirror) bindings: lets P1 read a follower's real controller
+		// while that follower also mirrors P1, without the two feeding each other.
+		internal readonly bool OwnOnly;
+
+		internal MirrorBinding(PlayerAction source, bool ownOnly = false)
 		{
 			Source = source;
+			OwnOnly = ownOnly;
+		}
+
+		private float Own()
+		{
+			InputDevice inputDevice = Source.Owner?.Device ?? InputManager.ActiveDevice;
+			float num = 0f;
+			foreach (BindingSource unfilteredBinding in Source.UnfilteredBindings)
+			{
+				if (!(unfilteredBinding is MirrorBinding))
+				{
+					num = System.Math.Max(num, unfilteredBinding.GetValue(inputDevice));
+				}
+			}
+			return num;
 		}
 
 		public override string Name => "P1 " + Source.Name;
@@ -33,19 +52,31 @@ internal static class PrimaryInputMirror
 
 		public override float GetValue(InputDevice inputDevice)
 		{
-			return Source.Value;
+			if (!OwnOnly)
+			{
+				return Source.Value;
+			}
+			return Own();
 		}
 
 		public override bool GetState(InputDevice inputDevice)
 		{
-			return Source.IsPressed;
+			if (!OwnOnly)
+			{
+				return Source.IsPressed;
+			}
+			return Own() > 0.5f;
 		}
 
 		public override bool Equals(BindingSource other)
 		{
 			if (other is MirrorBinding mirrorBinding)
 			{
-				return mirrorBinding.Source == Source;
+				if (mirrorBinding.Source == Source)
+				{
+					return mirrorBinding.OwnOnly == OwnOnly;
+				}
+				return false;
 			}
 			return false;
 		}
@@ -114,8 +145,8 @@ internal static class PrimaryInputMirror
 
 	// During a mirrored scripted sequence (SequenceMirror) P1's actions also read each follower's
 	// gameplay actions, so the script's input listeners (e.g. "press Bind") accept anyone's press.
-	// P1 is held for the whole sequence, so this cannot move P1. Skipped while the testing mirror
-	// (P1 -> guests) is on: both directions at once would latch a press forever.
+	// P1 is held for the whole sequence, so this cannot move P1. The merged bindings read only each
+	// follower's own controls, so it also works while the testing mirror (P1 -> guests) is on.
 	private static readonly Dictionary<PlayerSlot, HeroActions> merged = new Dictionary<PlayerSlot, HeroActions>();
 
 	private static HeroActions? mergedInto;
@@ -123,7 +154,7 @@ internal static class PrimaryInputMirror
 	internal static void MergeFollowers(LocalSession s, PlayerSlot owner, HashSet<PlayerSlot>? followers)
 	{
 		HeroActions? actions = owner.Actions;
-		bool flag = followers != null && actions != null && !s.Controls.MirrorPrimary.Value;
+		bool flag = followers != null && actions != null;
 		if (mergedInto != null && (!flag || mergedInto != actions))
 		{
 			foreach (PlayerAction playerAction in Gameplay(mergedInto))
@@ -155,7 +186,7 @@ internal static class PrimaryInputMirror
 			PlayerAction[] source = Gameplay(actions2);
 			for (int i = 0; i < target.Length; i++)
 			{
-				target[i].AddBinding(new MirrorBinding(source[i]));
+				target[i].AddBinding(new MirrorBinding(source[i], ownOnly: true));
 			}
 			merged[follower] = actions2;
 			mergedInto = actions;
