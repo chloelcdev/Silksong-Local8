@@ -7259,6 +7259,18 @@ internal sealed class NativeHooks : IDisposable
 			{
 				h4.Patch(corePlay, null, new HarmonyMethod(AccessTools.Method(typeof(NativeHooks), "CorePlayPostfix")));
 			});
+			MethodInfo downContact = AccessTools.Method(typeof(HeroDownAttack), "OnTriggerEnter2D");
+			if (downContact != null)
+			{
+				Harmony h7 = harmony;
+				Apply(downContact, () =>
+				{
+					h7.Patch(downContact, new HarmonyMethod(AccessTools.Method(typeof(MovementDiagnostics), "DownAttackContact"))
+					{
+						priority = 900
+					});
+				});
+			}
 			// Movement/visibility breadcrumbs (MovementDiagnostics).
 			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
 			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");

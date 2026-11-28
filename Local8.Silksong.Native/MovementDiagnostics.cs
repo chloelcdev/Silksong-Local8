@@ -82,6 +82,30 @@ internal static class MovementDiagnostics
 		}
 	}
 
+	// HeroDownAttack.OnTriggerEnter2D prefix. A down-attack bounces off anything on the HERO_ATTACK layer
+	// (meant for the player's own projectiles/tools). Two Hornets overlapping and attacking together
+	// (always the case with the MirrorPrimaryInput testing option) touched each other's attack hitboxes
+	// on the first frame and both bounced instantly. Another player's attack is not a pogo target.
+	internal static bool DownAttackContact(HeroDownAttack __instance, Collider2D otherCollider)
+	{
+		LocalSession? active = LocalSession.Active;
+		if (active == null || !active.Bound || active.Count < 2 || !otherCollider || otherCollider.gameObject.layer != (int)PhysLayers.HERO_ATTACK)
+		{
+			return true;
+		}
+		PlayerSlot? playerSlot = active.Resolve(__instance);
+		PlayerSlot? playerSlot2 = active.Resolve(otherCollider);
+		if (playerSlot == null || playerSlot2 == null || playerSlot == playerSlot2)
+		{
+			return true;
+		}
+		if (Due("downbounce:" + playerSlot.Index, 5f))
+		{
+			active.ReportFlow("combat", "ignored down-attack bounce off P" + (playerSlot2.Index + 1) + "'s attack (" + otherCollider.name + ")", playerSlot.Index + 1);
+		}
+		return false;
+	}
+
 	internal static void HazardRespawn(HeroController __instance)
 	{
 		LocalSession? active = LocalSession.Active;
