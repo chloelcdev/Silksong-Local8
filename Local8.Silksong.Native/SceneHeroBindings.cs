@@ -158,9 +158,43 @@ internal static class SceneHeroBindings
 		{
 			return true;
 		}
+		playerSlot = PreferHeldPlayer(session, fsm, playerSlot);
 		ActorFsmOwnership.BindScene(session, playerSlot, fsm);
 		session.Trace?.Record("scene-hero", "weak-walk bound to native target; fsm=" + fsm.Name + " generation=" + playerSlot.Handle.Generation, playerSlot.Index + 1);
 		return true;
+	}
+
+	// Discovery resolves the FSM's hero references through the current player context. When a player
+	// joins while a weakness/intro script is already running on another Hornet (Tut_01's lying-down
+	// intro, the stumbles), discovery ran in the joiner's context and bound the script to the joiner:
+	// the script's RegainControl then went to P2 and P1 stayed on the ground forever. A script that is
+	// already past its start state belongs to the one player it is holding.
+	private static PlayerSlot PreferHeldPlayer(LocalSession session, Fsm fsm, PlayerSlot resolved)
+	{
+		if (!fsm.Started || fsm.ActiveState == null || fsm.ActiveStateName == fsm.StartState || !resolved.Hero || resolved.Hero.controlReqlinquished)
+		{
+			return resolved;
+		}
+		PlayerSlot? held = null;
+		int count = 0;
+		foreach (PlayerSlot slot in session.Slots)
+		{
+			if (slot != resolved && slot.Requested && session.IsCurrent(slot) && (bool)slot.Hero && slot.Hero.controlReqlinquished && slot.Data != null && !slot.Data.atBench)
+			{
+				held = slot;
+				count++;
+			}
+		}
+		if (count != 1 || held == null)
+		{
+			if (count > 1)
+			{
+				session.ReportFlow("scene-hero", "WARNING weak script " + fsm.GameObject?.name + "/" + fsm.Name + " resolved to a free player while " + count + " players are held; kept P" + (resolved.Index + 1), resolved.Index + 1);
+			}
+			return resolved;
+		}
+		session.ReportFlow("scene-hero", "weak script " + fsm.GameObject?.name + "/" + fsm.Name + " state=" + fsm.ActiveStateName + " resolved to free P" + (resolved.Index + 1) + "; bound to held P" + (held.Index + 1) + " instead", held.Index + 1);
+		return held;
 	}
 
 	internal static void CaptureOutput(LocalSession session, Fsm? source, object? target)
