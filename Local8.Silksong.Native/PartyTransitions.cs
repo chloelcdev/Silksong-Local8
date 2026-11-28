@@ -1006,13 +1006,40 @@ internal sealed class PartyTransitions
 
 	private float heldSince;
 
+	private bool sceneHooks;
+
 	private void HoldUntilUnload(List<KeyValuePair<PlayerSlot, TransitionWaitLease>> hold)
 	{
 		if (hold.Count != 0)
 		{
 			held.AddRange(hold);
 			heldSince = Time.unscaledTime;
+			// GameManager.UnloadingLevel subscriptions are re-routed by the mod's own hooks and did not
+			// reach us (bodies arrived in Tut_02 hidden with physics off and were misplaced), so release on
+			// Unity's scene events as well; the first one to fire wins.
+			if (!sceneHooks)
+			{
+				sceneHooks = true;
+				SceneManager.sceneUnloaded += OnSceneUnloaded;
+				SceneManager.activeSceneChanged += OnActiveSceneChanged;
+			}
 			s.ReportFlow("exit", "keeping " + hold.Count + " waiting bodies hidden until the scene unloads");
+		}
+	}
+
+	private void OnSceneUnloaded(Scene scene)
+	{
+		if (held.Count != 0)
+		{
+			ReleaseHeld("scene unloaded: " + scene.name);
+		}
+	}
+
+	private void OnActiveSceneChanged(Scene from, Scene to)
+	{
+		if (held.Count != 0)
+		{
+			ReleaseHeld("active scene changed to " + to.name);
 		}
 	}
 
