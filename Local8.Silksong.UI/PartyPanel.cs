@@ -2162,6 +2162,10 @@ internal sealed class PartyPanel : IDisposable
 		Slider(s.Settings.CameraSmooth, "Suavizado de seguimiento", 0.08f, 0.6f, " s");
 		Slider(s.Settings.CameraStability, "Estabilidad frente a animaciones", 0f, 1f, "", 0.05f);
 		Label("Filtra las oscilaciones de animación y evita cambios continuos de zoom. El encuadre acompaña al grupo al cruzar las zonas de cámara.", secondary: true);
+		Slider(s.Settings.ComfortZone, "Comfort zone (share of screen players stay inside)", 0.4f, 0.9f, "", 0.05f);
+		Label("Lower values zoom out sooner, keeping both Hornets further from the screen edges.", secondary: true);
+		Slider(s.Settings.LeaderBias, "Lean toward the player in front", 0f, 1f, "", 0.05f);
+		Label("0 frames the exact middle of the group; 1 follows whoever is furthest ahead.", secondary: true);
 		Slider(s.Settings.MarginX, "Margen horizontal", 1f, 6f, "", 0.1f);
 		Slider(s.Settings.MarginY, "Margen vertical", 1f, 5f, "", 0.1f);
 		Label("Respeta los límites de sala y las transiciones. Las zonas de cámara se adaptan para no recortar al grupo.", secondary: true);
