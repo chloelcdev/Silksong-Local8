@@ -241,6 +241,25 @@ internal static class ActorFsmOwnership
 		}
 	}
 
+	// True when fsm (or a host up its chain) carries a scene binding to `player`.
+	internal static bool SceneOwnedBy(LocalSession session, Fsm? fsm, PlayerSlot player)
+	{
+		int num = 0;
+		while (fsm != null && num++ < 64)
+		{
+			if (owners.TryGetValue(fsm, out Binding value))
+			{
+				if (value.Scene && value.Session == session && value.Player == player)
+				{
+					return value.Identity.Current;
+				}
+				return false;
+			}
+			fsm = fsm.Host;
+		}
+		return false;
+	}
+
 	internal static bool TryOwner(LocalSession session, Fsm? fsm, out PlayerSlot? player)
 	{
 		player = null;

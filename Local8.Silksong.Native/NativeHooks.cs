@@ -10382,6 +10382,10 @@ internal sealed class NativeHooks : IDisposable
 		{
 			__result = ActorReferences.Remap(active, playerSlot, __result) as GameObject;
 		}
+		else if (active != null && (bool)__result && active.Count > 1)
+		{
+			__result = (GameObject)PrimarySceneReference(active, __result);
+		}
 	}
 
 	private static void ObjectPostfix(ref UnityEngine.Object __result)
@@ -10392,6 +10396,36 @@ internal sealed class NativeHooks : IDisposable
 		{
 			__result = ActorReferences.Remap(active, playerSlot, __result);
 		}
+		else if (active != null && (bool)__result && active.Count > 1)
+		{
+			__result = PrimarySceneReference(active, __result);
+		}
+	}
+
+	private static float lastReverseRemapLog = -100f;
+
+	// A scene script bound to P1 (e.g. Tut_01's intro, adopted when P2 joined) can end up holding a
+	// reference to P2's Hornet in one of its variables; it then animated, bound and regained P2 while P1
+	// stayed frozen in the lying sprite. While such a script runs, references into a guest Hornet are
+	// read as P1's equivalent object.
+	private static UnityEngine.Object PrimarySceneReference(LocalSession active, UnityEngine.Object value)
+	{
+		if (!active.Bound || value is not GameObject && value is not Component)
+		{
+			return value;
+		}
+		Fsm? machine = FsmOrigins.ExecutingMachine;
+		if (machine == null || !ActorFsmOwnership.SceneOwnedBy(active, machine, active.Primary))
+		{
+			return value;
+		}
+		UnityEngine.Object obj = ActorReferences.ToPrimary(active, value, out PlayerSlot? from);
+		if (from != null && obj != value && Time.unscaledTime - lastReverseRemapLog > 5f)
+		{
+			lastReverseRemapLog = Time.unscaledTime;
+			active.ReportFlow("scene-hero", "P1 scene script " + machine.GameObject?.name + "/" + machine.Name + " state=" + machine.ActiveStateName + " referenced P" + (from.Index + 1) + "'s " + value.name + "; read as P1's", 1);
+		}
+		return obj;
 	}
 
 	private static bool FindPrefix(FindGameObject __instance)

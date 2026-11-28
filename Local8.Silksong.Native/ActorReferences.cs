@@ -64,6 +64,54 @@ internal static class ActorReferences
 		return obj;
 	}
 
+	// Reverse of Remap: a reference into a guest Hornet's hierarchy, mapped onto P1's equivalent object.
+	internal static UnityEngine.Object? ToPrimary(LocalSession s, UnityEngine.Object source, out PlayerSlot? from)
+	{
+		from = null;
+		Transform? transform = (source is GameObject gameObject) ? gameObject.transform : ((source is Component component) ? component.transform : null);
+		if (!transform || !s.Primary.Hero)
+		{
+			return source;
+		}
+		foreach (PlayerSlot slot in s.Slots)
+		{
+			if (slot.Index == 0 || !slot.Hero)
+			{
+				continue;
+			}
+			Transform transform2 = slot.Hero.transform;
+			if (transform != transform2 && !transform.IsChildOf(transform2))
+			{
+				continue;
+			}
+			from = slot;
+			Transform transform3 = Equivalent(transform, transform2, s.Primary.Hero.transform);
+			if (!transform3)
+			{
+				return source;
+			}
+			if (source is GameObject)
+			{
+				return transform3.gameObject;
+			}
+			if (source is Transform)
+			{
+				return transform3;
+			}
+			if (source is Component component2)
+			{
+				int num = Array.IndexOf(component2.GetComponents(component2.GetType()), component2);
+				Component[] components = transform3.GetComponents(component2.GetType());
+				if (num >= 0 && num < components.Length)
+				{
+					return components[num];
+				}
+			}
+			return source;
+		}
+		return source;
+	}
+
 	internal static GameObject? Counterpart(GameObject source, HeroController from, HeroController to)
 	{
 		Transform transform = from.transform;
