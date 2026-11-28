@@ -7285,6 +7285,17 @@ internal sealed class NativeHooks : IDisposable
 					h5.Patch(hazardRespawn, new HarmonyMethod(AccessTools.Method(typeof(MovementDiagnostics), "HazardRespawn")));
 				});
 			}
+			MethodInfo stateEnter = AccessTools.Method(typeof(FsmState), "OnEnter");
+			MethodInfo stateExit = AccessTools.Method(typeof(FsmState), "OnExit");
+			Harmony h6 = harmony;
+			Apply(stateEnter, () =>
+			{
+				h6.Patch(stateEnter, null, new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "StateEntered")));
+			});
+			Apply(stateExit, () =>
+			{
+				h6.Patch(stateExit, new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "StateExiting")));
+			});
 			// Scripted-sequence mirroring (SequenceMirror): repeat hero-targeted actions for followers.
 			Type[] mirrorTypes = new Type[5]
 			{

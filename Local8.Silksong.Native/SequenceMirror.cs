@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
@@ -291,7 +292,9 @@ internal static class SequenceMirror
 		{
 			foreach (PlayerSlot follower in current.Followers)
 			{
-				tk2dSpriteAnimator? animator2 = Animator(follower);
+				// Same object in the follower's hierarchy: P1's main sprite -> follower's main sprite,
+				// P1's attached bind-effect animator -> follower's bind-effect animator.
+				tk2dSpriteAnimator? animator2 = ActorReferences.Remap(s, follower, animator) as tk2dSpriteAnimator;
 				tk2dSpriteAnimationClip? clipByName = (((object)animator2 == null) ? null : animator2.GetClipByName(clip.name));
 				if (clipByName != null)
 				{
@@ -423,6 +426,7 @@ internal static class SequenceMirror
 			{
 				continue;
 			}
+			object?[] values = Snapshot(__instance);
 			replaying++;
 			try
 			{
@@ -457,10 +461,240 @@ internal static class SequenceMirror
 			}
 			finally
 			{
+				Restore(__instance, values);
 				replaying--;
 			}
 		}
 		current.Session.ReportFlow("sequence", "mirrored " + text + " in state " + __instance.Fsm?.ActiveStateName + " to " + current.Followers.Count + " follower(s)");
+	}
+
+	private static readonly Dictionary<Type, FieldInfo[]> fieldCache = new Dictionary<Type, FieldInfo[]>();
+
+	// Per replayed action: each follower's copy of the action's fields after its OnEnter, so its OnExit
+	// (e.g. ActivateGameObject resetOnExit) can be replayed against the follower's own objects.
+	private static readonly Dictionary<FsmStateAction, Dictionary<PlayerSlot, object?[]>> followerStates = new Dictionary<FsmStateAction, Dictionary<PlayerSlot, object?[]>>();
+
+	private static FieldInfo[] Fields(Type type)
+	{
+		if (fieldCache.TryGetValue(type, out FieldInfo[] value))
+		{
+			return value;
+		}
+		List<FieldInfo> list = new List<FieldInfo>();
+		Type? type2 = type;
+		while (type2 != null && type2 != typeof(object))
+		{
+			list.AddRange(type2.GetFields(BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
+			type2 = type2.BaseType;
+		}
+		value = list.ToArray();
+		fieldCache[type] = value;
+		return value;
+	}
+
+	private static object?[] Snapshot(FsmStateAction action)
+	{
+		FieldInfo[] array = Fields(action.GetType());
+		object?[] array2 = new object[array.Length];
+		for (int i = 0; i < array.Length; i++)
+		{
+			array2[i] = array[i].GetValue(action);
+		}
+		return array2;
+	}
+
+	private static void Restore(FsmStateAction action, object?[] values)
+	{
+		FieldInfo[] array = Fields(action.GetType());
+		for (int i = 0; i < array.Length && i < values.Length; i++)
+		{
+			if (!array[i].IsInitOnly)
+			{
+				array[i].SetValue(action, values[i]);
+			}
+		}
+	}
+
+	private static readonly string[] GenericVerbs = new string[12] { "Activate", "Set", "Enable", "Disable", "Play", "Stop", "Flip", "Spawn", "Show", "Hide", "Reset", "Start" };
+
+	private static readonly string[] GenericNever = new string[16] { "Tk2d", "Get", "Wait", "Watch", "Check", "Compare", "Test", "Event", "Audio", "Sound", "Position", "Velocity", "Move", "Translate", "Camera", "Scene" };
+
+	private static object? GenericTarget(Fsm fsm, FsmStateAction action)
+	{
+		foreach (FieldInfo fieldInfo in Fields(action.GetType()))
+		{
+			if (fieldInfo.DeclaringType == typeof(FsmStateAction))
+			{
+				continue;
+			}
+			object? value = fieldInfo.GetValue(action);
+			if (value is FsmOwnerDefault ownerDefault)
+			{
+				return fsm.GetOwnerDefaultTarget(ownerDefault);
+			}
+			if (value is FsmGameObject fsmGameObject && (fieldInfo.Name == "gameObject" || fieldInfo.Name == "target" || fieldInfo.Name == "targetObject"))
+			{
+				return fsmGameObject.Value;
+			}
+		}
+		return null;
+	}
+
+	// Instant "do something to this object" actions aimed into P1's Hornet hierarchy (activate the bind
+	// effect child, toggle a renderer, start particles...). Excludes clips (mirrored separately),
+	// readers, waits, event senders/tests, audio, camera and anything that moves the body. Only actions
+	// P1 already finished are repeated, so a replay's Finish() is a no-op for the state.
+	private static string? GenericMirrorable(Run current, FsmStateAction action)
+	{
+		if (!action.Enabled || !action.Entered || !action.Finished || action is CallMethodProper || action is HeroControllerMethods || action is SendMessage || action is SendEvent || action is SendEventByName)
+		{
+			return null;
+		}
+		string name = action.GetType().Name;
+		bool flag = false;
+		foreach (string value in GenericVerbs)
+		{
+			if (name.StartsWith(value, StringComparison.Ordinal))
+			{
+				flag = true;
+				break;
+			}
+		}
+		if (!flag)
+		{
+			return null;
+		}
+		foreach (string value2 in GenericNever)
+		{
+			if (name.IndexOf(value2, StringComparison.Ordinal) >= 0)
+			{
+				return null;
+			}
+		}
+		foreach (FieldInfo fieldInfo in Fields(action.GetType()))
+		{
+			if (fieldInfo.DeclaringType == typeof(FsmStateAction))
+			{
+				continue;
+			}
+			object? value3 = fieldInfo.GetValue(action);
+			if (value3 is FsmEvent || (fieldInfo.Name.StartsWith("store", StringComparison.OrdinalIgnoreCase) && value3 is NamedVariable namedVariable && !namedVariable.IsNone))
+			{
+				return null;
+			}
+		}
+		object? obj = GenericTarget(action.Fsm, action);
+		if (obj == null || current.Session.Resolve(obj) != current.Owner)
+		{
+			return null;
+		}
+		return name + " on " + ((obj is UnityEngine.Object o) ? o.name : "?");
+	}
+
+	// FsmState.OnEnter postfix: repeat this state's instant Hornet-targeted actions for each follower.
+	internal static void StateEntered(FsmState __instance)
+	{
+		Run? current = run;
+		if (current == null || Replaying || current.Followers.Count == 0 || LocalSession.Active != current.Session || !InSequence(current, __instance.Fsm))
+		{
+			return;
+		}
+		foreach (FsmStateAction action in __instance.Actions ?? Array.Empty<FsmStateAction>())
+		{
+			string? text;
+			try
+			{
+				text = GenericMirrorable(current, action);
+			}
+			catch (Exception)
+			{
+				text = null;
+			}
+			if (text == null)
+			{
+				continue;
+			}
+			foreach (PlayerSlot follower in new List<PlayerSlot>(current.Followers))
+			{
+				if (!Eligible(current.Session, follower))
+				{
+					continue;
+				}
+				object?[] values = Snapshot(action);
+				replaying++;
+				try
+				{
+					using (current.Session.Context.Enter(follower))
+					{
+						action.OnEnter();
+					}
+					if (!followerStates.TryGetValue(action, out Dictionary<PlayerSlot, object?[]> value))
+					{
+						value = (followerStates[action] = new Dictionary<PlayerSlot, object?[]>());
+					}
+					value[follower] = Snapshot(action);
+					current.Mirrored++;
+				}
+				catch (Exception ex)
+				{
+					current.Session.ReportFlow("sequence", "WARNING mirroring " + text + " (state " + __instance.Name + ") failed: " + ex.GetBaseException().Message, follower.Index + 1);
+				}
+				finally
+				{
+					Restore(action, values);
+					replaying--;
+				}
+			}
+			current.Session.ReportFlow("sequence", "mirrored " + text + " in state " + __instance.Name);
+		}
+	}
+
+	// FsmState.OnExit prefix: replay OnExit for followers' copies of actions mirrored on entry.
+	internal static void StateExiting(FsmState __instance)
+	{
+		if (followerStates.Count == 0 || Replaying)
+		{
+			return;
+		}
+		LocalSession? active = LocalSession.Active;
+		foreach (FsmStateAction action in __instance.Actions ?? Array.Empty<FsmStateAction>())
+		{
+			if (!followerStates.TryGetValue(action, out Dictionary<PlayerSlot, object?[]> value))
+			{
+				continue;
+			}
+			followerStates.Remove(action);
+			if (active == null || !action.Entered)
+			{
+				continue;
+			}
+			foreach (KeyValuePair<PlayerSlot, object?[]> item in value)
+			{
+				if (!active.IsCurrent(item.Key) || !item.Key.Hero)
+				{
+					continue;
+				}
+				object?[] values = Snapshot(action);
+				replaying++;
+				try
+				{
+					Restore(action, item.Value);
+					using (active.Context.Enter(item.Key))
+					{
+						action.OnExit();
+					}
+				}
+				catch (Exception ex)
+				{
+					active.ReportFlow("sequence", "WARNING follower exit of " + action.GetType().Name + " (state " + __instance.Name + ") failed: " + ex.GetBaseException().Message, item.Key.Index + 1);
+				}
+				finally
+				{
+					Restore(action, values);
+					replaying--;
+				}
+			}
+		}
 	}
 
 	internal static void End(string reason)
@@ -500,6 +734,7 @@ internal static class SequenceMirror
 
 	internal static void Clear()
 	{
+		followerStates.Clear();
 		Run? current = run;
 		if (current != null)
 		{
