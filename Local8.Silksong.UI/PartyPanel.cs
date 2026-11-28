@@ -2074,6 +2074,8 @@ internal sealed class PartyPanel : IDisposable
 			Toggle(s.Controls.SharedKeyboard, "Permitir teclado y ratón compartidos para pruebas");
 			Label("Los controles compartidos mueven a todos sus jugadores a la vez.", secondary: true);
 		}
+		Toggle(s.Controls.MirrorPrimary, "Testing: other players copy P1's movement and actions");
+		Label("Join P2 (a keyboard seat works without a second controller), then one controller moves both Hornets. Menus stay with P1.", secondary: true);
 		Label("Aplica los cambios para guardarlos. Al cambiar de pantalla, perfil o jugador puedes conservarlos, aplicarlos o descartarlos.", secondary: true);
 	}
 

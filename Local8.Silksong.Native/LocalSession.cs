@@ -679,6 +679,7 @@ internal sealed class LocalSession : IDisposable
 		}
 		Context.RefreshPrimaryInput();
 		Lobby?.Tick();
+		PrimaryInputMirror.Tick(this);
 		PartyControllers.Sync(this);
 		Appearance.Tick();
 		Scene activeScene = SceneManager.GetActiveScene();

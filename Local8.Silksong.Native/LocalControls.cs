@@ -39,6 +39,8 @@ internal sealed class LocalControls
 
 	internal readonly ConfigEntry<bool> SharedKeyboard;
 
+	internal readonly ConfigEntry<bool> MirrorPrimary;
+
 	internal const string DefaultKeyboard2 = "G,H,Y,B,Space,E,R,W,U,O,N,P";
 
 	internal static readonly string[] Labels = new string[18]
@@ -51,6 +53,7 @@ internal sealed class LocalControls
 	{
 		this.session = session;
 		SharedKeyboard = config.Bind("Controls", "AllowSharedKeyboardForTesting", defaultValue: false, "Permite solapar teclado y ratón entre jugadores para pruebas.");
+		MirrorPrimary = config.Bind("Controls", "MirrorPrimaryInput", defaultValue: false, "Testing aid: every joined player also follows P1's gameplay input (not menus), so one controller can drive both Hornets.");
 		string[] array = new string[5] { "", "G,H,Y,B,Space,E,R,W,U,O,N,P", "Pad4,Pad6,Pad8,Pad5,Pad0,Pad1,Pad2,Pad3,Pad7,Pad9,PadDivide,PadEnter", "Key1,Key3,Key5,Key2,Key0,Key4,Key6,Key7,Key8,Key9,Minus,Equals", "G,H,Y,B,Space,E,R,W,U,O,N,P" };
 		for (int i = 1; i < 8; i++)
 		{
