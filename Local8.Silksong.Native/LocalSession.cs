@@ -1579,6 +1579,7 @@ internal sealed class LocalSession : IDisposable
 
 	private void OnUnloadingLevel()
 	{
+		Transitions?.ReleaseHeld("scene unloading");
 		DepartureMotion[] motions = ((!Bound) ? null : Arrival?.CaptureDepartures());
 		BeforeUnload();
 		if (Bound)

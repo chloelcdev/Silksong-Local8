@@ -672,6 +672,11 @@ internal sealed class PartyTransitions
 
 	internal void Tick()
 	{
+		if (held.Count > 0 && !s.Manager.IsInSceneTransition && (starting == null || !backend.Active(starting)) && Time.unscaledTime - heldSince > 4f)
+		{
+			s.ReportFlow("exit", "WARNING hidden waiting bodies outlived their transition; restoring as a fallback");
+			RestoreHeld(held, "fallback: no scene transition in progress");
+		}
 		if (!backend.RoomReady)
 		{
 			Array.Clear(crossings, 0, crossings.Length);
@@ -910,9 +915,12 @@ internal sealed class PartyTransitions
 		Request[] array = (Request[])requests.Clone();
 		bool flag = false;
 		TransitionLifetimes.Activation a = null;
+		// Waiting players stay hidden until the old scene unloads (behind the fade). Restoring them here,
+		// before the native transition even started, flashed P1 frozen at the bottom of the rope.
+		List<KeyValuePair<PlayerSlot, TransitionWaitLease>> hold = new List<KeyValuePair<PlayerSlot, TransitionWaitLease>>();
 		try
 		{
-			CancelAll("ballot resolved");
+			CancelAll("ballot resolved", retreat: false, hold);
 			PartySequences sequences2 = s.Sequences;
 			if (sequences2 != null && sequences2.BlocksExit)
 			{
@@ -964,6 +972,14 @@ internal sealed class PartyTransitions
 		}
 		finally
 		{
+			if (flag || s.Manager.IsInSceneTransition)
+			{
+				HoldUntilUnload(hold);
+			}
+			else
+			{
+				RestoreHeld(hold, "transition did not start");
+			}
 			try
 			{
 				if (!flag && !s.Manager.IsInSceneTransition)
@@ -984,6 +1000,48 @@ internal sealed class PartyTransitions
 				committing = null;
 			}
 		}
+	}
+
+	private readonly List<KeyValuePair<PlayerSlot, TransitionWaitLease>> held = new List<KeyValuePair<PlayerSlot, TransitionWaitLease>>();
+
+	private float heldSince;
+
+	private void HoldUntilUnload(List<KeyValuePair<PlayerSlot, TransitionWaitLease>> hold)
+	{
+		if (hold.Count != 0)
+		{
+			held.AddRange(hold);
+			heldSince = Time.unscaledTime;
+			s.ReportFlow("exit", "keeping " + hold.Count + " waiting bodies hidden until the scene unloads");
+		}
+	}
+
+	private void RestoreHeld(List<KeyValuePair<PlayerSlot, TransitionWaitLease>> list, string reason)
+	{
+		if (list.Count == 0)
+		{
+			return;
+		}
+		int count = list.Count;
+		foreach (KeyValuePair<PlayerSlot, TransitionWaitLease> item in list.ToArray())
+		{
+			try
+			{
+				item.Value.Restore();
+			}
+			catch (Exception ex)
+			{
+				s.ReportFlow("exit", "held body restore failed: " + ex.GetBaseException().Message, item.Key.Index + 1);
+			}
+		}
+		list.Clear();
+		s.ReportFlow("exit", "restored " + count + " hidden waiting bodies (" + reason + ")");
+	}
+
+	// Called from LocalSession.OnUnloadingLevel, before departures are captured.
+	internal void ReleaseHeld(string reason)
+	{
+		RestoreHeld(held, reason);
 	}
 
 	private void Reject(Request request, string reason)
@@ -1009,7 +1067,7 @@ internal sealed class PartyTransitions
 		CancelAll("party left the exit", retreat: true);
 	}
 
-	private void Cancel(PlayerSlot p, string reason, bool retreat)
+	private void Cancel(PlayerSlot p, string reason, bool retreat, List<KeyValuePair<PlayerSlot, TransitionWaitLease>>? hold = null)
 	{
 		Request request = requests[p.Index];
 		requests[p.Index] = null;
@@ -1022,7 +1080,14 @@ internal sealed class PartyTransitions
 		s.ReportFlow("exit", "wait-released destination=" + request.Destination.Replace('\0', '/') + " generation=" + request.Handle.Generation + " reason=" + reason + " remaining=" + Seconds, p.Index + 1);
 		if (request.Identity.Current || (s.Registry.TryGet(request.Handle, out HeroController actor) && (object)actor == p.Hero))
 		{
-			request.Body.Restore();
+			if (hold != null)
+			{
+				hold.Add(new KeyValuePair<PlayerSlot, TransitionWaitLease>(p, request.Body));
+			}
+			else
+			{
+				request.Body.Restore();
+			}
 		}
 		if (request.Identity.Current)
 		{
@@ -1041,7 +1106,7 @@ internal sealed class PartyTransitions
 		CancelAll("external cancellation");
 	}
 
-	internal void CancelAll(string reason, bool retreat = false)
+	internal void CancelAll(string reason, bool retreat = false, List<KeyValuePair<PlayerSlot, TransitionWaitLease>>? hold = null)
 	{
 		List<Exception> list = new List<Exception>();
 		clearing++;
@@ -1052,7 +1117,7 @@ internal sealed class PartyTransitions
 			{
 				try
 				{
-					Cancel(p, reason, retreat);
+					Cancel(p, reason, retreat, hold);
 				}
 				catch (Exception item)
 				{
