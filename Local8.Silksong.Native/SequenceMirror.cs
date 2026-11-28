@@ -50,6 +50,8 @@ internal static class SequenceMirror
 
 	private static int replaying;
 
+	private static float lastSkipLog = -100f;
+
 	private static readonly FieldAccess.InstanceField<HeroControllerMethods, HeroController> MethodHero = FieldAccess.Instance<HeroControllerMethods, HeroController>("heroController");
 
 	private static readonly FieldAccess.InstanceField<HeroControllerMethods, bool> MethodHasHero = FieldAccess.Instance<HeroControllerMethods, bool>("hasHero");
@@ -265,8 +267,23 @@ internal static class SequenceMirror
 	internal static void Played(LocalSession s, tk2dSpriteAnimator animator, tk2dSpriteAnimationClip? clip)
 	{
 		Run? current = run;
-		if (current == null || Replaying || clip == null || current.Session != s || current.Followers.Count == 0 || !InSequence(current, FsmOrigins.ExecutingMachine) || s.Resolve(animator) != current.Owner)
+		if (current == null || Replaying || clip == null || current.Session != s || current.Followers.Count == 0 || s.Resolve(animator) != current.Owner)
 		{
+			return;
+		}
+		// The executing-FSM tracker is not always populated inside tk2d play actions, so a clip on P1's
+		// Hornet also counts as the script's when P1's own animation control is off (the script is
+		// driving the sprite). Clips from P1's HeroAnimationController are never mirrored.
+		Fsm? machine = FsmOrigins.ExecutingMachine;
+		HeroAnimationController? heroAnimation = current.Owner.Hero.GetComponent<HeroAnimationController>();
+		bool flag = InSequence(current, machine) || ((object)heroAnimation != null && !heroAnimation.controlEnabled && (machine == null || !machine.GameObject || s.Resolve(machine.GameObject) == null));
+		if (!flag)
+		{
+			if (Time.unscaledTime - lastSkipLog > 2f)
+			{
+				lastSkipLog = Time.unscaledTime;
+				s.ReportFlow("sequence", "not mirroring clip " + clip.name + " on P1 (from " + ((machine == null) ? "no FSM" : (machine.GameObject?.name + "/" + machine.Name)) + ", animation control " + (((object)heroAnimation != null && heroAnimation.controlEnabled) ? "on" : "off") + ")", 1);
+			}
 			return;
 		}
 		replaying++;
@@ -282,6 +299,7 @@ internal static class SequenceMirror
 				}
 			}
 			current.Mirrored++;
+			s.ReportFlow("sequence", "mirrored clip " + clip.name + " to " + current.Followers.Count + " follower(s)");
 		}
 		catch (Exception ex)
 		{
