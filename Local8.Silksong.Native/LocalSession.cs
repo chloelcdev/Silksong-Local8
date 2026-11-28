@@ -680,6 +680,7 @@ internal sealed class LocalSession : IDisposable
 		Context.RefreshPrimaryInput();
 		Lobby?.Tick();
 		PrimaryInputMirror.Tick(this);
+		SequenceMirror.Tick(this);
 		PartyControllers.Sync(this);
 		Appearance.Tick();
 		Scene activeScene = SceneManager.GetActiveScene();
@@ -2144,6 +2145,7 @@ internal sealed class LocalSession : IDisposable
 			Cleanup(StoryEquipment.Clear);
 			Cleanup(Deliveries.Clear);
 			Cleanup(SceneScriptHolds.Clear);
+			Cleanup(SequenceMirror.Clear);
 		}
 		finally
 		{

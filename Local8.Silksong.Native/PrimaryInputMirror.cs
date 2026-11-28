@@ -112,6 +112,57 @@ internal static class PrimaryInputMirror
 		}
 	}
 
+	// During a mirrored scripted sequence (SequenceMirror) P1's actions also read each follower's
+	// gameplay actions, so the script's input listeners (e.g. "press Bind") accept anyone's press.
+	// P1 is held for the whole sequence, so this cannot move P1. Skipped while the testing mirror
+	// (P1 -> guests) is on: both directions at once would latch a press forever.
+	private static readonly Dictionary<PlayerSlot, HeroActions> merged = new Dictionary<PlayerSlot, HeroActions>();
+
+	private static HeroActions? mergedInto;
+
+	internal static void MergeFollowers(LocalSession s, PlayerSlot owner, HashSet<PlayerSlot>? followers)
+	{
+		HeroActions? actions = owner.Actions;
+		bool flag = followers != null && actions != null && !s.Controls.MirrorPrimary.Value;
+		if (mergedInto != null && (!flag || mergedInto != actions))
+		{
+			foreach (PlayerAction playerAction in Gameplay(mergedInto))
+			{
+				foreach (BindingSource item in new List<BindingSource>(playerAction.UnfilteredBindings))
+				{
+					if (item is MirrorBinding)
+					{
+						playerAction.RemoveBinding(item);
+					}
+				}
+			}
+			s.ReportFlow("input", "stopped merging " + merged.Count + " follower(s) into P1's input", 1);
+			merged.Clear();
+			mergedInto = null;
+		}
+		if (!flag)
+		{
+			return;
+		}
+		foreach (PlayerSlot follower in followers)
+		{
+			HeroActions? actions2 = follower.Actions;
+			if (actions2 == null || actions2 == actions || (merged.TryGetValue(follower, out HeroActions value) && value == actions2))
+			{
+				continue;
+			}
+			PlayerAction[] target = Gameplay(actions);
+			PlayerAction[] source = Gameplay(actions2);
+			for (int i = 0; i < target.Length; i++)
+			{
+				target[i].AddBinding(new MirrorBinding(source[i]));
+			}
+			merged[follower] = actions2;
+			mergedInto = actions;
+			s.ReportFlow("input", "merged this follower's input into P1's for the scripted sequence", follower.Index + 1);
+		}
+	}
+
 	private static void Remove(HeroActions actions)
 	{
 		if (!mirrored.Remove(actions))

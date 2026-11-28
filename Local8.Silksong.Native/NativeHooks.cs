@@ -728,6 +728,7 @@ internal sealed class NativeHooks : IDisposable
 		if (active != null && active.Bound)
 		{
 			SharedWeakness.Played(active, __instance, clip, FsmOrigins.Action);
+			SequenceMirror.Played(active, __instance, clip);
 		}
 	}
 
@@ -7221,6 +7222,30 @@ internal sealed class NativeHooks : IDisposable
 		Named(typeof(CameraController), "LateUpdate", "CameraPrefix", "CameraPostfix");
 		if (!planning && harmony != null)
 		{
+			// Scripted-sequence mirroring (SequenceMirror): repeat hero-targeted actions for followers.
+			Type[] mirrorTypes = new Type[5]
+			{
+				typeof(CallMethodProper),
+				typeof(HeroControllerMethods),
+				typeof(SendMessage),
+				typeof(SendEvent),
+				typeof(SendEventByName)
+			};
+			foreach (Type mirrorType in mirrorTypes)
+			{
+				MethodInfo enter = AccessTools.Method(mirrorType, "OnEnter");
+				Harmony h3 = harmony;
+				Apply(enter, () =>
+				{
+					h3.Patch(enter, null, new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "ActionPostfix"))
+					{
+						priority = 0
+					});
+				});
+			}
+		}
+		if (!planning && harmony != null)
+		{
 			// Direct patch: QueueInteraction is already claimed by a generic scan (see Local8-native-hooks.txt).
 			MethodInfo queue = AccessTools.Method(typeof(InteractableBase), "QueueInteraction");
 			Harmony h2 = harmony;
@@ -7723,6 +7748,10 @@ internal sealed class NativeHooks : IDisposable
 	{
 		__state = default;
 		HangWatchdog.Mark(__originalMethod, __instance);
+		if (SequenceMirror.Replaying)
+		{
+			return true;
+		}
 		LocalSession active = LocalSession.Active;
 		if (active == null)
 		{
@@ -8036,7 +8065,7 @@ internal sealed class NativeHooks : IDisposable
 	// and the script is bound to them for the rest of its run.
 	private static bool RedirectSceneRegain(LocalSession active, HeroController hero, PlayerSlot receiver, Fsm? machine, MethodBase method, object[] args)
 	{
-		if (machine == null || hero.controlReqlinquished || !machine.GameObject || active.Resolve(machine.GameObject) != null || active.InteractionRouting.HasBinding(machine))
+		if (SequenceMirror.Replaying || machine == null || hero.controlReqlinquished || !machine.GameObject || active.Resolve(machine.GameObject) != null || active.InteractionRouting.HasBinding(machine))
 		{
 			return false;
 		}
