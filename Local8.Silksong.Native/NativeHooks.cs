@@ -728,8 +728,31 @@ internal sealed class NativeHooks : IDisposable
 		if (active != null && active.Bound)
 		{
 			SharedWeakness.Played(active, __instance, clip, FsmOrigins.Action);
-			SequenceMirror.Played(active, __instance, clip);
 		}
+	}
+
+	// null = not checked yet. Whether InstallAnimationCallbacks' Play(clip) postfix actually got attached.
+	private static bool? sharedWeakPlayAttached;
+
+	private static void CorePlayPostfix(tk2dSpriteAnimator __instance, tk2dSpriteAnimationClip clip)
+	{
+		LocalSession active = LocalSession.Active;
+		if (active == null || !active.Bound)
+		{
+			return;
+		}
+		if (!sharedWeakPlayAttached.HasValue)
+		{
+			MethodInfo method = typeof(tk2dSpriteAnimator).GetMethod("Play", new Type[1] { typeof(tk2dSpriteAnimationClip) });
+			Patches patchInfo = Harmony.GetPatchInfo(method);
+			sharedWeakPlayAttached = patchInfo != null && patchInfo.Postfixes.Any((HarmonyLib.Patch p) => p.PatchMethod.Name == "SharedWeakPlayPostfix");
+			active.ReportFlow("hooks", "tk2dSpriteAnimator.Play(clip) SharedWeakPlayPostfix attached=" + sharedWeakPlayAttached.Value + (sharedWeakPlayAttached.Value ? "" : "; core Play postfix now feeds SharedWeakness"));
+		}
+		if (!sharedWeakPlayAttached.Value)
+		{
+			SharedWeakness.Played(active, __instance, clip, FsmOrigins.Action);
+		}
+		SequenceMirror.Played(active, __instance, clip);
 	}
 
 	private static bool AnimationEnterPrefix(FsmStateAction __instance, MethodBase __originalMethod, out AnimationScope __state)
@@ -7222,6 +7245,20 @@ internal sealed class NativeHooks : IDisposable
 		Named(typeof(CameraController), "LateUpdate", "CameraPrefix", "CameraPostfix");
 		if (!planning && harmony != null)
 		{
+			// Every tk2d play funnels into Play(clip, startTime, fps). The Play(clip) postfix requested in
+			// InstallAnimationCallbacks can be silently skipped when a generic actor-type scan claims the
+			// method first, so clip observers get their own direct postfix here.
+			MethodInfo corePlay = typeof(tk2dSpriteAnimator).GetMethod("Play", new Type[3]
+			{
+				typeof(tk2dSpriteAnimationClip),
+				typeof(float),
+				typeof(float)
+			});
+			Harmony h4 = harmony;
+			Apply(corePlay, () =>
+			{
+				h4.Patch(corePlay, null, new HarmonyMethod(AccessTools.Method(typeof(NativeHooks), "CorePlayPostfix")));
+			});
 			// Scripted-sequence mirroring (SequenceMirror): repeat hero-targeted actions for followers.
 			Type[] mirrorTypes = new Type[5]
 			{
