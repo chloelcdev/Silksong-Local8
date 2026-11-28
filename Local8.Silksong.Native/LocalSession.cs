@@ -257,12 +257,40 @@ internal sealed class LocalSession : IDisposable
 	{
 		get
 		{
-			if (PresentationAllowed && Application.isFocused && !Compatibility.BlocksInput && !Transitions.Starting && !Transitions.Pending && !SharedWeakness.Active(this) && !Sequences.SharedCinematic)
+			if (PresentationAllowed && Application.isFocused && !Compatibility.BlocksInput && !Transitions.Starting && !Transitions.Pending && !SharedWeakness.Active(this) && !Sequences.SharedCinematic && !Transports.Busy)
 			{
-				return !Transports.Busy;
+				return !HeroMidWeakness();
 			}
 			return false;
 		}
+	}
+
+	private string weaknessDeferral = "";
+
+	// Joining while a Hornet is mid-stumble (Tut_01 weakness scripts) let the script be re-bound to the
+	// joiner and cross-wired inputs. Hold the join until that Hornet has control again.
+	private bool HeroMidWeakness()
+	{
+		foreach (PlayerSlot slot in Slots)
+		{
+			if (!slot.Requested || !IsCurrent(slot) || !slot.Hero || !slot.Hero.controlReqlinquished)
+			{
+				continue;
+			}
+			tk2dSpriteAnimator? animator = slot.Hero.GetComponent<tk2dSpriteAnimator>();
+			string text = (((object)animator == null) ? null : animator.CurrentClip?.name) ?? "";
+			if (text.StartsWith("Weak", StringComparison.Ordinal))
+			{
+				if (weaknessDeferral != text)
+				{
+					weaknessDeferral = text;
+					ReportFlow("join", "deferring guest entry while P" + (slot.Index + 1) + " is in weakness animation " + text);
+				}
+				return true;
+			}
+		}
+		weaknessDeferral = "";
+		return false;
 	}
 
 	internal bool NativeStateCurrent
