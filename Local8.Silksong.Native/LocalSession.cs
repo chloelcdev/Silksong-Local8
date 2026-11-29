@@ -1617,7 +1617,9 @@ internal sealed class LocalSession : IDisposable
 
 	private void OnUnloadingLevel()
 	{
-		Transitions?.ReleaseHeld("scene unloading");
+		// Exit-held bodies are NOT released here: GameManager raises UnloadingLevel as the fade-out starts,
+		// which re-showed P1 at the bottom of the rope. PartyTransitions releases them on Unity's
+		// sceneUnloaded/activeSceneChanged, behind the black screen.
 		DepartureMotion[] motions = ((!Bound) ? null : Arrival?.CaptureDepartures());
 		BeforeUnload();
 		if (Bound)
