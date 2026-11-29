@@ -7312,6 +7312,16 @@ internal sealed class NativeHooks : IDisposable
 			{
 				h10.Patch(removeBlocker, null, new HarmonyMethod(AccessTools.Method(typeof(PartyInputBlockers), "RemovePostfix")));
 			});
+			MethodInfo setCState = AccessTools.Method(typeof(HeroController), "SetCState", new Type[2]
+			{
+				typeof(string),
+				typeof(bool)
+			});
+			Harmony h11 = harmony;
+			Apply(setCState, () =>
+			{
+				h11.Patch(setCState, null, new HarmonyMethod(AccessTools.Method(typeof(PartyHeroStates), "SetCStatePostfix")));
+			});
 			// Movement/visibility breadcrumbs (MovementDiagnostics).
 			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
 			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");
