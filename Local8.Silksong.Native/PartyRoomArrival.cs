@@ -600,6 +600,10 @@ internal sealed class PartyRoomArrival
 					if (trip.Direction != 0)
 					{
 						session.ReportFlow("arrival", $"released side={trip.Direction} sprint={pose.Sprinting} vx={pose.Velocity.x:0.00}", player.Index + 1);
+						if (!trip.Gate.isADoor && pose.Grounded && !pose.Sprinting && Mathf.Abs(pose.Velocity.x) < 0.5f)
+						{
+							GuestEntryWalk.Start(session, player, trip.Direction);
+						}
 					}
 					if (seat.Body.Current && Current(trip))
 					{
