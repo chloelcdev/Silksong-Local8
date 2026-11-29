@@ -7271,6 +7271,27 @@ internal sealed class NativeHooks : IDisposable
 					});
 				});
 			}
+			MethodInfo roarNamed = AccessTools.Method(typeof(FSMUtility), "SendEventToGameObject", new Type[3]
+			{
+				typeof(GameObject),
+				typeof(string),
+				typeof(bool)
+			});
+			MethodInfo roarEvent = AccessTools.Method(typeof(FSMUtility), "SendEventToGameObject", new Type[3]
+			{
+				typeof(GameObject),
+				typeof(FsmEvent),
+				typeof(bool)
+			});
+			Harmony h8 = harmony;
+			Apply(roarNamed, () =>
+			{
+				h8.Patch(roarNamed, null, new HarmonyMethod(AccessTools.Method(typeof(PartyRoar), "NamedPostfix")));
+			});
+			Apply(roarEvent, () =>
+			{
+				h8.Patch(roarEvent, null, new HarmonyMethod(AccessTools.Method(typeof(PartyRoar), "EventPostfix")));
+			});
 			// Movement/visibility breadcrumbs (MovementDiagnostics).
 			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
 			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");
