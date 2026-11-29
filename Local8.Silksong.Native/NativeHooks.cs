@@ -7301,6 +7301,17 @@ internal sealed class NativeHooks : IDisposable
 					h9.Patch(skipButton, null, new HarmonyMethod(AccessTools.Method(typeof(PartyDialogueInput), "SkipPostfix")));
 				});
 			}
+			MethodInfo addBlocker = AccessTools.Method(typeof(HeroController), "AddInputBlocker", new Type[1] { typeof(object) });
+			MethodInfo removeBlocker = AccessTools.Method(typeof(HeroController), "RemoveInputBlocker", new Type[1] { typeof(object) });
+			Harmony h10 = harmony;
+			Apply(addBlocker, () =>
+			{
+				h10.Patch(addBlocker, null, new HarmonyMethod(AccessTools.Method(typeof(PartyInputBlockers), "AddPostfix")));
+			});
+			Apply(removeBlocker, () =>
+			{
+				h10.Patch(removeBlocker, null, new HarmonyMethod(AccessTools.Method(typeof(PartyInputBlockers), "RemovePostfix")));
+			});
 			// Movement/visibility breadcrumbs (MovementDiagnostics).
 			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
 			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");
