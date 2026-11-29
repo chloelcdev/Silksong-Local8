@@ -138,8 +138,46 @@ internal sealed class GroupCamera
 		return false;
 	}
 
+	private int leavingScene = -1;
+
+	// Once a room exit commits, hold the framing we had until the scene changes. Re-framing toward
+	// the hidden (still-positioned) Hornets, or yielding to the native camera that follows P1's hidden
+	// body, swung the view around just before the fade-out (same moment P1 used to flash).
+	private bool Leaving()
+	{
+		int handle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+		PartyTransitions? transitions = session.Transitions;
+		if (transitions != null && initialized && (transitions.Starting || transitions.HoldingBodies))
+		{
+			if (leavingScene != handle)
+			{
+				leavingScene = handle;
+				session.ReportFlow("camera", "room exit committed; holding the shared framing for the fade-out");
+			}
+			return true;
+		}
+		if (leavingScene == -1)
+		{
+			return false;
+		}
+		if (leavingScene == handle && initialized && (bool)session.Manager && session.Manager.IsInSceneTransition)
+		{
+			return true;
+		}
+		if (leavingScene == handle)
+		{
+			session.ReportFlow("camera", "room exit did not leave the room; shared framing resumed");
+		}
+		leavingScene = -1;
+		return false;
+	}
+
 	private CameraFrameMode Decide(CameraController c)
 	{
+		if (Leaving())
+		{
+			return CameraFrameMode.Hold;
+		}
 		PlayerSlot primary = session.Primary;
 		bool gameplay = session.GameplayAllowed && (primary.Down || LocomotionTracking(primary.Hero, session.Slides?.Tracking(primary) ?? false, NativeLocomotion.Tracking(session, primary), NativeLocomotion.ActiveHarpoon(session, primary)));
 		return CameraFrameRules.Mode(session.Settings.GroupCamera.Value, session.Count, session.RoomReady, Following(c), Scripted(c), gameplay, Time.deltaTime, session.Compatibility.BlocksInput, initialized && StableRoom());

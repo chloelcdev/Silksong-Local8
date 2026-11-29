@@ -125,6 +125,9 @@ internal sealed class PartyTransitions
 
 	internal float Progress => (float)ballot.Progress;
 
+	// True while bodies are held hidden for a committed party exit (until the old scene unloads).
+	internal bool HoldingBodies => held.Count > 0;
+
 	internal bool Starting
 	{
 		get
