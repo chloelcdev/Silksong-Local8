@@ -90,6 +90,10 @@ internal static class SharedWeakness
 
 		internal bool NativeWalk;
 
+		// Handed back during a native walk SharedWeakness cannot replicate (no walk graph): driven by
+		// WeakWalkPuppet instead of plain guest input.
+		internal bool Puppet;
+
 		internal int Version;
 
 		internal int Control;
@@ -364,6 +368,7 @@ internal static class SharedWeakness
 				else if (member.NativeWalk)
 				{
 					member.NativeWalk = false;
+					member.Puppet = false;
 					member.Abandoned = false;
 					if (member.Identity.Current && world.Engine.Available(member.Player))
 					{
@@ -379,9 +384,25 @@ internal static class SharedWeakness
 			Trace(flag ? "native walking admitted" : "native walking ended", Owner);
 		}
 
+		internal void PuppetWalkers(List<PlayerSlot> into)
+		{
+			if (!walking || closed)
+			{
+				return;
+			}
+			foreach (Member member in members)
+			{
+				if (member.NativeWalk && member.Puppet && member.Player != Owner && member.Identity.Current)
+				{
+					into.Add(member.Player);
+				}
+			}
+		}
+
 		private void YieldWalk(Member m)
 		{
 			Release(m);
+			m.Puppet = true;
 			m.NativeWalk = true;
 			m.Abandoned = false;
 			m.Done = true;
@@ -452,6 +473,7 @@ internal static class SharedWeakness
 			if (walking && (graph == null || phase == null) && p != Owner)
 			{
 				member.NativeWalk = true;
+				member.Puppet = true;
 				return;
 			}
 			Acquire(member);
@@ -1069,6 +1091,16 @@ internal static class SharedWeakness
 	internal static void UseBackend(LocalSession s, WeaknessBackend backend)
 	{
 		worlds.GetOrCreateValue(s).Engine = backend;
+	}
+
+	internal static PlayerSlot? PuppetWalkers(LocalSession s, List<PlayerSlot> into)
+	{
+		if (!worlds.TryGetValue(s, out World value) || value.Current == null)
+		{
+			return null;
+		}
+		value.Current.PuppetWalkers(into);
+		return value.Current.Owner;
 	}
 
 	internal static bool Active(LocalSession? s)

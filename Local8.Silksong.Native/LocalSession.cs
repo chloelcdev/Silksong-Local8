@@ -682,6 +682,7 @@ internal sealed class LocalSession : IDisposable
 		PrimaryInputMirror.Tick(this);
 		SequenceMirror.Tick(this);
 		PartyHeroStates.Tick(this);
+		WeakWalkPuppet.Tick(this);
 		PartyControllers.Sync(this);
 		Appearance.Tick();
 		Scene activeScene = SceneManager.GetActiveScene();
@@ -2149,6 +2150,7 @@ internal sealed class LocalSession : IDisposable
 			Cleanup(Deliveries.Clear);
 			Cleanup(SceneScriptHolds.Clear);
 			Cleanup(SequenceMirror.Clear);
+			Cleanup(WeakWalkPuppet.Clear);
 		}
 		finally
 		{
