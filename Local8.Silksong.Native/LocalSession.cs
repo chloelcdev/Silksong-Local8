@@ -681,6 +681,7 @@ internal sealed class LocalSession : IDisposable
 		Lobby?.Tick();
 		PrimaryInputMirror.Tick(this);
 		SequenceMirror.Tick(this);
+		PartyHeroStates.Tick(this);
 		PartyControllers.Sync(this);
 		Appearance.Tick();
 		Scene activeScene = SceneManager.GetActiveScene();
