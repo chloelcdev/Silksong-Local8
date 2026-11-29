@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using InControl;
 
 namespace Local8.Silksong.Native;
@@ -123,6 +124,13 @@ internal static class PrimaryInputMirror
 			}
 			bool want = enabled && primary != null && slot.Requested && slot.Actions != primary;
 			mirrored.TryGetValue(slot.Actions, out HeroActions current);
+			if (current != null && !slot.Actions.Jump.UnfilteredBindings.Any((BindingSource b) => b is MirrorBinding { OwnOnly: false }))
+			{
+				// Something removed the testing-mirror bindings behind our back: re-add them.
+				mirrored.Remove(slot.Actions);
+				current = null;
+				s.ReportFlow("input", "WARNING testing mirror bindings were missing; restoring them", slot.Index + 1);
+			}
 			if (want && current != primary)
 			{
 				Remove(slot.Actions);
@@ -161,7 +169,9 @@ internal static class PrimaryInputMirror
 			{
 				foreach (BindingSource item in new List<BindingSource>(playerAction.UnfilteredBindings))
 				{
-					if (item is MirrorBinding)
+					// Only the sequence-merge bindings: the held player may also carry the testing
+					// mirror (P1 -> guest), which removing all MirrorBindings used to strip.
+					if (item is MirrorBinding { OwnOnly: true })
 					{
 						playerAction.RemoveBinding(item);
 					}
@@ -204,7 +214,7 @@ internal static class PrimaryInputMirror
 		{
 			foreach (BindingSource item in new List<BindingSource>(playerAction.UnfilteredBindings))
 			{
-				if (item is MirrorBinding)
+				if (item is MirrorBinding { OwnOnly: false })
 				{
 					playerAction.RemoveBinding(item);
 				}
