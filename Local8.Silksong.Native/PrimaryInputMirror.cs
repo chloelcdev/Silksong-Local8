@@ -20,15 +20,21 @@ internal static class PrimaryInputMirror
 		// while that follower also mirrors P1, without the two feeding each other.
 		internal readonly bool OwnOnly;
 
-		internal MirrorBinding(PlayerAction source, bool ownOnly = false)
+		// The device the source player's bindings read from. Guests' HeroActions.Device is not set
+		// (the mod tracks the pad on PlayerSlot.Device), so reading Owner.Device saw no input at all
+		// and P2 could not press Bind in the opening.
+		private readonly System.Func<InputDevice>? device;
+
+		internal MirrorBinding(PlayerAction source, bool ownOnly = false, System.Func<InputDevice>? device = null)
 		{
 			Source = source;
 			OwnOnly = ownOnly;
+			this.device = device;
 		}
 
 		private float Own()
 		{
-			InputDevice inputDevice = Source.Owner?.Device ?? InputManager.ActiveDevice;
+			InputDevice inputDevice = device?.Invoke() ?? Source.Owner?.Device ?? InputManager.ActiveDevice;
 			float num = 0f;
 			foreach (BindingSource unfilteredBinding in Source.UnfilteredBindings)
 			{
@@ -196,11 +202,12 @@ internal static class PrimaryInputMirror
 			PlayerAction[] source = Gameplay(actions2);
 			for (int i = 0; i < target.Length; i++)
 			{
-				target[i].AddBinding(new MirrorBinding(source[i], ownOnly: true));
+				PlayerSlot pad = follower;
+				target[i].AddBinding(new MirrorBinding(source[i], ownOnly: true, () => pad.Device ?? InputDevice.Null));
 			}
 			merged[follower] = actions2;
 			mergedInto = actions;
-			s.ReportFlow("input", "merged this follower's input into P1's for the scripted sequence", follower.Index + 1);
+			s.ReportFlow("input", "merged this follower's input (" + ((follower.Device == null || follower.Device == InputDevice.Null) ? "keyboard" : follower.Device.Name) + ") into P" + (owner.Index + 1) + "'s for the scripted sequence", follower.Index + 1);
 		}
 	}
 
