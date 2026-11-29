@@ -7292,6 +7292,15 @@ internal sealed class NativeHooks : IDisposable
 			{
 				h8.Patch(roarEvent, null, new HarmonyMethod(AccessTools.Method(typeof(PartyRoar), "EventPostfix")));
 			});
+			MethodInfo skipButton = AccessTools.PropertyGetter(typeof(InputHandler), "WasSkipButtonPressed");
+			if (skipButton != null)
+			{
+				Harmony h9 = harmony;
+				Apply(skipButton, () =>
+				{
+					h9.Patch(skipButton, null, new HarmonyMethod(AccessTools.Method(typeof(PartyDialogueInput), "SkipPostfix")));
+				});
+			}
 			// Movement/visibility breadcrumbs (MovementDiagnostics).
 			MethodInfo doorTouch = AccessTools.Method(typeof(TransitionPoint), "OnTriggerEnter2D");
 			MethodInfo hazardDeath = AccessTools.Method(typeof(HeroController), "DieFromHazard");
