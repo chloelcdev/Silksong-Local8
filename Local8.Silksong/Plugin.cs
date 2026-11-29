@@ -79,6 +79,7 @@ public sealed class Plugin : BaseUnityPlugin
 	{
 		HangWatchdog.Start(ReportsDirectory);
 		menuKey = Config.Bind("Interface", "MenuKey", new KeyboardShortcut(KeyCode.F8), "Abre el menú cooperativo.");
+		testWarp = new TestWarp(Config, Logger);
 		EnsureTrace();
 		CreateSession();
 		Logger.LogInfo("Silksong 8 Player Mod 0.145.0-preview147 · native integration preview for 1.0.30000. Unity gameplay validation pending.");
@@ -131,6 +132,8 @@ public sealed class Plugin : BaseUnityPlugin
 			Logger.LogError("Local8 native integration unavailable: " + ex);
 		}
 	}
+
+	private TestWarp? testWarp;
 
 	private bool hookInstallBegun;
 
@@ -187,6 +190,14 @@ public sealed class Plugin : BaseUnityPlugin
 	private void Update()
 	{
 		StepHookInstall();
+		try
+		{
+			testWarp?.Tick();
+		}
+		catch (Exception ex)
+		{
+			Logger.LogWarning("TESTWARP failed: " + ex.GetBaseException().Message);
+		}
 		HangWatchdog.Beat(GameManager.SilentInstance ? GameManager.SilentInstance.sceneName : null, null);
 		RefreshDisplay();
 		UpdateTitleInput();
