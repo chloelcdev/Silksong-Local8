@@ -20,15 +20,19 @@ internal static class PrimaryInputMirror
 		// while that follower also mirrors P1, without the two feeding each other.
 		internal readonly bool OwnOnly;
 
+		// Added by MergeParty (shared script prompts), removed only by it.
+		internal readonly bool Party;
+
 		// The device the source player's bindings read from. Guests' HeroActions.Device is not set
 		// (the mod tracks the pad on PlayerSlot.Device), so reading Owner.Device saw no input at all
 		// and P2 could not press Bind in the opening.
 		private readonly System.Func<InputDevice>? device;
 
-		internal MirrorBinding(PlayerAction source, bool ownOnly = false, System.Func<InputDevice>? device = null)
+		internal MirrorBinding(PlayerAction source, bool ownOnly = false, System.Func<InputDevice>? device = null, bool party = false)
 		{
 			Source = source;
 			OwnOnly = ownOnly;
+			Party = party;
 			this.device = device;
 		}
 
@@ -81,7 +85,7 @@ internal static class PrimaryInputMirror
 			{
 				if (mirrorBinding.Source == Source)
 				{
-					return mirrorBinding.OwnOnly == OwnOnly;
+					return mirrorBinding.OwnOnly == OwnOnly && mirrorBinding.Party == Party;
 				}
 				return false;
 			}
@@ -177,7 +181,7 @@ internal static class PrimaryInputMirror
 				{
 					// Only the sequence-merge bindings: the held player may also carry the testing
 					// mirror (P1 -> guest), which removing all MirrorBindings used to strip.
-					if (item is MirrorBinding { OwnOnly: true })
+					if (item is MirrorBinding { OwnOnly: true, Party: false })
 					{
 						playerAction.RemoveBinding(item);
 					}
@@ -209,6 +213,107 @@ internal static class PrimaryInputMirror
 			mergedInto = actions;
 			s.ReportFlow("input", "merged this follower's input (" + ((follower.Device == null || follower.Device == InputDevice.Null) ? "keyboard" : follower.Device.Name) + ") into P" + (owner.Index + 1) + "'s for the scripted sequence", follower.Index + 1);
 		}
+	}
+
+	// While players share a scene script (ShadowScripts: each runs its own copy), every member's button
+	// actions also read every other member's own controls, so a prompt ("press Bind") pressed by anyone
+	// advances every copy at once. Movement (left/right/up/down, right stick) stays per player: each copy
+	// steers its own Hornet.
+	private static readonly Dictionary<HeroActions, PlayerSlot> partyMerged = new Dictionary<HeroActions, PlayerSlot>();
+
+	private static string partyKey = "";
+
+	private static PlayerAction[] Buttons(HeroActions a)
+	{
+		return new PlayerAction[9] { a.Jump, a.Attack, a.Dash, a.Cast, a.QuickCast, a.SuperDash, a.DreamNail, a.Evade, a.Taunt };
+	}
+
+	private static InputDevice DeviceOf(PlayerSlot p)
+	{
+		InputDevice? inputDevice = ((p.Index == 0) ? p.NativeController : p.Device);
+		if (inputDevice == null || inputDevice == InputDevice.Null)
+		{
+			if (p.Index != 0)
+			{
+				return InputDevice.Null;
+			}
+			return InputManager.ActiveDevice;
+		}
+		return inputDevice;
+	}
+
+	internal static void MergeParty(LocalSession s, ICollection<PlayerSlot>? members)
+	{
+		if ((members == null || members.Count < 2) && partyKey.Length == 0)
+		{
+			return;
+		}
+		string text = "";
+		if (members != null && members.Count > 1)
+		{
+			List<string> list = new List<string>();
+			foreach (PlayerSlot member in members)
+			{
+				if (member.Actions != null)
+				{
+					list.Add(member.Index + ":" + member.Actions.GetHashCode());
+				}
+			}
+			list.Sort(System.StringComparer.Ordinal);
+			text = string.Join(",", list);
+		}
+		if (text == partyKey)
+		{
+			return;
+		}
+		if (partyMerged.Count != 0)
+		{
+			foreach (HeroActions key in partyMerged.Keys)
+			{
+				foreach (PlayerAction playerAction in Buttons(key))
+				{
+					foreach (BindingSource item in new List<BindingSource>(playerAction.UnfilteredBindings))
+					{
+						if (item is MirrorBinding { Party: true })
+						{
+							playerAction.RemoveBinding(item);
+						}
+					}
+				}
+			}
+			s.ReportFlow("input", "stopped sharing button presses between " + partyMerged.Count + " players in a scene script");
+			partyMerged.Clear();
+		}
+		partyKey = text;
+		if (text.Length == 0 || members == null)
+		{
+			return;
+		}
+		foreach (PlayerSlot member2 in members)
+		{
+			HeroActions? actions = member2.Actions;
+			if (actions == null)
+			{
+				continue;
+			}
+			PlayerAction[] target = Buttons(actions);
+			foreach (PlayerSlot member3 in members)
+			{
+				HeroActions? actions2 = member3.Actions;
+				if (member3 == member2 || actions2 == null || actions2 == actions)
+				{
+					continue;
+				}
+				PlayerAction[] source = Buttons(actions2);
+				PlayerSlot pad = member3;
+				for (int i = 0; i < target.Length; i++)
+				{
+					target[i].AddBinding(new MirrorBinding(source[i], ownOnly: true, () => DeviceOf(pad), party: true));
+				}
+			}
+			partyMerged[actions] = member2;
+		}
+		s.ReportFlow("input", "sharing button presses (not movement) between " + partyMerged.Count + " players while they share a scene script");
 	}
 
 	private static void Remove(HeroActions actions)
