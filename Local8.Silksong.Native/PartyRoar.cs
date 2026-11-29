@@ -36,7 +36,7 @@ internal static class PartyRoar
 
 	private static void Forward(GameObject go, string? eventName, bool isRecursive)
 	{
-		if (forwarding > 0 || !Relevant(eventName) || !go)
+		if (forwarding > 0 || ShadowScripts.Driving || !Relevant(eventName) || !go)
 		{
 			return;
 		}

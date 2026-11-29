@@ -7353,8 +7353,17 @@ internal sealed class NativeHooks : IDisposable
 			Harmony h6 = harmony;
 			Apply(stateEnter, () =>
 			{
-				h6.Patch(stateEnter, null, new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "StateEntered")));
+				// Prefix: per-player script copies decide which of the state's actions are world-only.
+				h6.Patch(stateEnter, new HarmonyMethod(AccessTools.Method(typeof(ShadowScripts), "StateEnterPrefix")), new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "StateEntered")));
 			});
+			MethodInfo createSub = AccessTools.Method(typeof(Fsm), "CreateSubFsm");
+			if (createSub != null)
+			{
+				Apply(createSub, () =>
+				{
+					h6.Patch(createSub, null, new HarmonyMethod(AccessTools.Method(typeof(ShadowScripts), "SubFsmCreated")));
+				});
+			}
 			Apply(stateExit, () =>
 			{
 				h6.Patch(stateExit, new HarmonyMethod(AccessTools.Method(typeof(SequenceMirror), "StateExiting")));
@@ -8202,7 +8211,7 @@ internal sealed class NativeHooks : IDisposable
 	// and the script is bound to them for the rest of its run.
 	private static bool RedirectSceneRegain(LocalSession active, HeroController hero, PlayerSlot receiver, Fsm? machine, MethodBase method, object[] args)
 	{
-		if (SequenceMirror.Replaying || machine == null || hero.controlReqlinquished || !machine.GameObject || active.Resolve(machine.GameObject) != null || active.InteractionRouting.HasBinding(machine))
+		if (SequenceMirror.Replaying || ShadowScripts.Driving || ShadowScripts.IsShadow(machine) || machine == null || hero.controlReqlinquished || !machine.GameObject || active.Resolve(machine.GameObject) != null || active.InteractionRouting.HasBinding(machine))
 		{
 			return false;
 		}
@@ -10542,6 +10551,11 @@ internal sealed class NativeHooks : IDisposable
 
 	private static void GameObjectPostfix(ref GameObject? __result)
 	{
+		if (ShadowScripts.Driving)
+		{
+			__result = ShadowScripts.MapReference(__result) as GameObject;
+			return;
+		}
 		if (SequenceMirror.Replaying)
 		{
 			__result = SequenceMirror.MapReplayReference(__result) as GameObject;
@@ -10561,6 +10575,11 @@ internal sealed class NativeHooks : IDisposable
 
 	private static void ObjectPostfix(ref UnityEngine.Object __result)
 	{
+		if (ShadowScripts.Driving)
+		{
+			__result = ShadowScripts.MapReference(__result)!;
+			return;
+		}
 		if (SequenceMirror.Replaying)
 		{
 			__result = SequenceMirror.MapReplayReference(__result);

@@ -42,7 +42,7 @@ internal static class PartyInputBlockers
 
 	private static void Forward(HeroController hero, object blocker, bool add)
 	{
-		if (forwarding > 0 || SequenceMirror.Replaying)
+		if (forwarding > 0 || SequenceMirror.Replaying || ShadowScripts.Driving)
 		{
 			return;
 		}

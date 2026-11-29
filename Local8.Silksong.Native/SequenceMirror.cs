@@ -111,6 +111,11 @@ internal static class SequenceMirror
 		{
 			return;
 		}
+		if (ShadowScripts.Enabled(s))
+		{
+			ShadowScripts.Begin(s, fsm, owner ?? s.Primary, why, relinquishing);
+			return;
+		}
 		if (run != null && run.Fsm == fsm)
 		{
 			return;

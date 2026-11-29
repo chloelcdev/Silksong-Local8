@@ -73,6 +73,8 @@ internal sealed class LocalSettings
 
 	internal readonly ConfigEntry<bool> InstallHooksAtStartup;
 
+	internal readonly ConfigEntry<bool> ShadowScripts;
+
 	internal readonly ConfigEntry<float> RescueHold;
 
 	internal readonly ConfigEntry<float> RescueCooldown;
@@ -161,6 +163,7 @@ internal sealed class LocalSettings
 		ComfortZone = config.Bind("Camera", "ComfortZone", 0.65f, new ConfigDescription("Share of the screen players are kept inside before the shared camera zooms out (0.65 = the middle 65%). Lower zooms out sooner.", new AcceptableValueRange<float>(0.4f, 0.9f)));
 		LeaderBias = config.Bind("Camera", "LeaderBias", 0.25f, new ConfigDescription("How far the shared camera leans from the middle of the group toward whoever is furthest ahead (0 = exact middle, 1 = follow the leader).", new AcceptableValueRange<float>(0f, 1f)));
 		PrepareOnLoad = config.Bind("Controllers", "PrepareCoopOnLoad", true, "Install the co-op hooks right after a save loads (one short hitch at load) so joining later is instant instead of freezing for several seconds.");
+		ShadowScripts = config.Bind("Scripts", "PerPlayerSceneScripts", true, "When a scene script (intro, bind tutorial, weak walk, NPC/boss intro) takes one Hornet's control, every other Hornet runs its own copy of that script with its own input and body; world actions (dialogue, camera, audio, NPCs) still happen once. Off: the older behaviour that copies P1's animations onto the others.");
 		InstallHooksAtStartup = config.Bind("Performance", "InstallHooksAtStartup", true, "Apply the co-op patches a few at a time during the intro and title screen instead of all at once when co-op starts. Turn off only to diagnose a startup problem.");
 		Lighting = config.Bind("Visuals", "AmbientLighting", 0, new ConfigDescription("0: una luz ambiental compartida (P1). 1: repartir intensidad entre las Hornets.", new AcceptableValueRange<int>(0, 1)));
 		PerPlayerRumble = config.Bind("Controllers", "PerPlayerRumble", defaultValue: true, "Envía la vibración de cada Hornet a su mando asignado.");

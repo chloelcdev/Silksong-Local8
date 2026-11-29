@@ -27,7 +27,7 @@ internal static class SceneScriptHolds
 
 	internal static void Note(LocalSession session, PlayerSlot receiver, Fsm fsm, string method)
 	{
-		if (!method.StartsWith("Relinquish") || fsm == null || !fsm.GameObject)
+		if (!method.StartsWith("Relinquish") || fsm == null || !fsm.GameObject || ShadowScripts.Driving || ShadowScripts.IsShadow(fsm))
 		{
 			return;
 		}

@@ -401,6 +401,7 @@ public sealed class Plugin : BaseUnityPlugin
 			{
 				SharedWeakness.FixedTick(session);
 			}
+			ShadowScripts.FixedTick(session);
 		}
 		catch (Exception ex)
 		{
@@ -411,6 +412,14 @@ public sealed class Plugin : BaseUnityPlugin
 
 	private void LateUpdate()
 	{
+		try
+		{
+			ShadowScripts.LateTick(session);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogError("Local8 script copies (late): " + ex);
+		}
 		session?.PresentArrival();
 		trace?.Tick(session);
 		if (cursorHeld && display.Interactive)

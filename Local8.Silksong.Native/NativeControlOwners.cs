@@ -52,7 +52,7 @@ internal static class NativeControlOwners
 
 	internal static void Capture(LocalSession session, PlayerSlot receiver, string method, FsmStateAction? action, Func<object?, PlayerSlot?>? resolve = null)
 	{
-		if (SequenceMirror.Replaying)
+		if (SequenceMirror.Replaying || ShadowScripts.Driving)
 		{
 			// A follower repeating the script's action must not re-home the script onto the follower.
 			return;

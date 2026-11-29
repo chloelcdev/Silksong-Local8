@@ -29,6 +29,15 @@ internal static class WeakWalkPuppet
 
 	internal static void Tick(LocalSession s)
 	{
+		if (ShadowScripts.Enabled(s))
+		{
+			// Unsupported weak walks are run by per-player script copies (ShadowScripts) instead.
+			foreach (PlayerSlot item0 in new List<PlayerSlot>(puppets.Keys))
+			{
+				Stop(s, item0);
+			}
+			return;
+		}
 		buffer.Clear();
 		PlayerSlot? owner = (s.Bound ? SharedWeakness.PuppetWalkers(s, buffer) : null);
 		foreach (PlayerSlot item in new List<PlayerSlot>(puppets.Keys))

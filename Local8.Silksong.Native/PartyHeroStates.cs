@@ -65,7 +65,7 @@ internal static class PartyHeroStates
 
 	internal static void SetCStatePostfix(HeroController __instance, string stateName, bool value)
 	{
-		if (forwarding > 0)
+		if (forwarding > 0 || ShadowScripts.Driving)
 		{
 			return;
 		}

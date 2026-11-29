@@ -78,6 +78,12 @@ internal static class SceneHeroBindings
 
 	internal static Fsm? WeakRoot(Fsm? fsm)
 	{
+		// Per-player script copies are not weakness scripts of their own (SharedWeakness would start a
+		// second run for the copy and close the real one).
+		if (ShadowScripts.IsShadow(fsm))
+		{
+			return null;
+		}
 		int num = 0;
 		while (fsm != null && num < 64)
 		{

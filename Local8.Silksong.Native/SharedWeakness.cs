@@ -1093,6 +1093,18 @@ internal static class SharedWeakness
 		worlds.GetOrCreateValue(s).Engine = backend;
 	}
 
+	internal static PlayerSlot? PuppetWalkers(LocalSession s, List<PlayerSlot> into, out Fsm? source)
+	{
+		source = null;
+		if (!worlds.TryGetValue(s, out World value) || value.Current == null)
+		{
+			return null;
+		}
+		value.Current.PuppetWalkers(into);
+		source = value.Current.Source;
+		return value.Current.Owner;
+	}
+
 	internal static PlayerSlot? PuppetWalkers(LocalSession s, List<PlayerSlot> into)
 	{
 		if (!worlds.TryGetValue(s, out World value) || value.Current == null)
