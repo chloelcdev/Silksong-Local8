@@ -112,6 +112,49 @@ internal static class ActorReferences
 		return source;
 	}
 
+	// Map a reference inside `from`'s Hornet hierarchy to the same object in `to`'s. Null when the
+	// reference is not part of `from`'s Hornet; the source itself when no equivalent exists.
+	internal static UnityEngine.Object? Between(UnityEngine.Object? source, PlayerSlot from, PlayerSlot to)
+	{
+		if (!source || !from.Hero || !to.Hero)
+		{
+			return null;
+		}
+		Transform? transform = (source is GameObject gameObject) ? gameObject.transform : ((source is Component component) ? component.transform : null);
+		if (!transform)
+		{
+			return null;
+		}
+		Transform transform2 = from.Hero.transform;
+		if (transform != transform2 && !transform.IsChildOf(transform2))
+		{
+			return null;
+		}
+		Transform? transform3 = Equivalent(transform, transform2, to.Hero.transform);
+		if (!transform3)
+		{
+			return source;
+		}
+		if (source is GameObject)
+		{
+			return transform3.gameObject;
+		}
+		if (source is Transform)
+		{
+			return transform3;
+		}
+		if (source is Component component2)
+		{
+			int num = Array.IndexOf(component2.GetComponents(component2.GetType()), component2);
+			Component[] components = transform3.GetComponents(component2.GetType());
+			if (num >= 0 && num < components.Length)
+			{
+				return components[num];
+			}
+		}
+		return source;
+	}
+
 	internal static GameObject? Counterpart(GameObject source, HeroController from, HeroController to)
 	{
 		Transform transform = from.transform;

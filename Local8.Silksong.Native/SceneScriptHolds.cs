@@ -48,10 +48,7 @@ internal static class SceneScriptHolds
 			Since = Time.unscaledTime
 		};
 		session.ReportFlow("sequence", "scene script holds this player: " + name + " (" + method + ")", receiver.Index + 1);
-		if (receiver == session.Primary)
-		{
-			SequenceMirror.Begin(session, fsm, "script took P1's control", relinquishing: true);
-		}
+		SequenceMirror.Begin(session, fsm, "script took P" + (receiver.Index + 1) + "'s control", relinquishing: true, receiver);
 	}
 
 	private static bool Current(LocalSession session, PlayerSlot p, Hold hold)

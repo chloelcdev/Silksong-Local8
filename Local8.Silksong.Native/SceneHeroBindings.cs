@@ -212,10 +212,7 @@ internal static class SceneHeroBindings
 			{
 				ActorFsmOwnership.BindScene(session, held, fsm);
 				session.ReportFlow("scene-hero", "adopted running scene script " + item.gameObject.name + "/" + fsm.Name + " state=" + fsm.ActiveStateName + " for held P" + (held.Index + 1) + " before P" + (joining.Index + 1) + " spawned", held.Index + 1);
-				if (held == session.Primary)
-				{
-					SequenceMirror.Begin(session, fsm, "adopted when P" + (joining.Index + 1) + " joined");
-				}
+				SequenceMirror.Begin(session, fsm, "adopted when P" + (joining.Index + 1) + " joined", relinquishing: false, held);
 			}
 		}
 	}

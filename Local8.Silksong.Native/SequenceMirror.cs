@@ -86,10 +86,26 @@ internal static class SequenceMirror
 	// True while a follower is replaying an action: scoping/ownership hooks must leave context alone.
 	internal static bool Replaying => replaying > 0;
 
+	private static PlayerSlot? replayFollower;
+
+	// During a replay, references into the owner's Hornet are read as the follower's equivalent (the
+	// guest-context remap only maps from P1, so a P2-held script replayed for P1 needs this).
+	internal static UnityEngine.Object? MapReplayReference(UnityEngine.Object? value)
+	{
+		Run? current = run;
+		PlayerSlot? follower = replayFollower;
+		if (replaying == 0 || current == null || follower == null || !value)
+		{
+			return value;
+		}
+		return ActorReferences.Between(value, current.Owner, follower) ?? value;
+	}
+
 	internal static bool Active => run != null;
 
-	// relinquishing: called from the RelinquishControl prefix, before P1 is actually held.
-	internal static void Begin(LocalSession s, Fsm? fsm, string why, bool relinquishing = false)
+	// owner: the Hornet the script holds (any player; everyone else follows).
+	// relinquishing: called from the RelinquishControl prefix, before the owner is actually held.
+	internal static void Begin(LocalSession s, Fsm? fsm, string why, bool relinquishing = false, PlayerSlot? owner = null)
 	{
 		if (!s.Bound || fsm == null || !fsm.GameObject || Replaying)
 		{
@@ -99,8 +115,8 @@ internal static class SequenceMirror
 		{
 			return;
 		}
-		PlayerSlot primary = s.Primary;
-		if (!primary.Hero || (!relinquishing && !primary.Hero.controlReqlinquished) || primary.Data == null || primary.Data.atBench)
+		PlayerSlot primary = owner ?? s.Primary;
+		if (!s.IsCurrent(primary) || !primary.Hero || (!relinquishing && !primary.Hero.controlReqlinquished) || primary.Data == null || primary.Data.atBench)
 		{
 			return;
 		}
@@ -109,9 +125,11 @@ internal static class SequenceMirror
 		{
 			return;
 		}
-		if (SceneHeroBindings.WeakRoot(fsm) != null)
+		// Weakness scripts are shared by SharedWeakness when it runs one; otherwise (it often does not
+		// engage, e.g. the Bonetown arrival stumble held only P1) mirror them like any other script.
+		if (SceneHeroBindings.WeakRoot(fsm) != null && SharedWeakness.Active(s))
 		{
-			s.ReportFlow("sequence", "not mirroring weakness script " + name + " (shared by SharedWeakness)", 1);
+			s.ReportFlow("sequence", "not mirroring weakness script " + name + " (SharedWeakness is running it)", primary.Index + 1);
 			return;
 		}
 		if (run != null)
@@ -123,7 +141,7 @@ internal static class SequenceMirror
 			ActorFsmOwnership.BindScene(s, primary, fsm);
 		}
 		run = new Run(s, fsm, primary);
-		s.ReportFlow("sequence", "mirroring scripted sequence " + name + " state=" + fsm.ActiveStateName + " (" + why + ")", 1);
+		s.ReportFlow("sequence", "mirroring scripted sequence " + name + " state=" + fsm.ActiveStateName + " held=P" + (primary.Index + 1) + " (" + why + ")", primary.Index + 1);
 		Tick(s);
 	}
 
@@ -150,17 +168,17 @@ internal static class SequenceMirror
 		}
 		else if (current.HeldSeen)
 		{
-			End("P1 regained control");
+			End("held player regained control");
 			return;
 		}
 		else if (Time.unscaledTime - current.Since > 1f)
 		{
-			End("P1 was never held");
+			End("held player was never held");
 			return;
 		}
 		if (current.Owner.Data != null && current.Owner.Data.atBench)
 		{
-			End("P1 is resting at a bench");
+			End("held player is resting at a bench");
 			return;
 		}
 		if (SharedWeakness.Active(s))
@@ -170,7 +188,7 @@ internal static class SequenceMirror
 		}
 		foreach (PlayerSlot slot in s.Slots)
 		{
-			if (slot != current.Owner && !current.Followers.Contains(slot) && Eligible(s, slot))
+			if (slot != current.Owner && !current.Followers.Contains(slot) && Eligible(s, slot, current.Owner))
 			{
 				Enroll(current, slot);
 			}
@@ -178,9 +196,9 @@ internal static class SequenceMirror
 		PrimaryInputMirror.MergeFollowers(s, current.Owner, current.Followers);
 	}
 
-	private static bool Eligible(LocalSession s, PlayerSlot p)
+	private static bool Eligible(LocalSession s, PlayerSlot p, PlayerSlot? owner = null)
 	{
-		if (p.Index != 0 && p.Requested && p.Ready && !p.Initializing && s.IsCurrent(p) && (bool)p.Hero && !p.Down && !p.Hero.cState.dead)
+		if (p != (owner ?? run?.Owner) && p.Requested && p.Ready && !p.Initializing && s.IsCurrent(p) && (bool)p.Hero && !p.Down && !p.Hero.cState.dead)
 		{
 			return p.Error.Length == 0;
 		}
@@ -294,7 +312,7 @@ internal static class SequenceMirror
 			{
 				// Same object in the follower's hierarchy: P1's main sprite -> follower's main sprite,
 				// P1's attached bind-effect animator -> follower's bind-effect animator.
-				tk2dSpriteAnimator? animator2 = ActorReferences.Remap(s, follower, animator) as tk2dSpriteAnimator;
+				tk2dSpriteAnimator? animator2 = ActorReferences.Between(animator, current.Owner, follower) as tk2dSpriteAnimator;
 				tk2dSpriteAnimationClip? clipByName = (((object)animator2 == null) ? null : animator2.GetClipByName(clip.name));
 				if (clipByName != null)
 				{
@@ -430,6 +448,7 @@ internal static class SequenceMirror
 			replaying++;
 			try
 			{
+				replayFollower = follower;
 				using (current.Session.Context.Enter(follower))
 				{
 					if (__instance is HeroControllerMethods instance)
@@ -624,6 +643,7 @@ internal static class SequenceMirror
 				replaying++;
 				try
 				{
+					replayFollower = follower;
 					using (current.Session.Context.Enter(follower))
 					{
 						action.OnEnter();
@@ -679,6 +699,7 @@ internal static class SequenceMirror
 				try
 				{
 					Restore(action, item.Value);
+					replayFollower = item.Key;
 					using (active.Context.Enter(item.Key))
 					{
 						action.OnExit();

@@ -10512,6 +10512,11 @@ internal sealed class NativeHooks : IDisposable
 
 	private static void GameObjectPostfix(ref GameObject? __result)
 	{
+		if (SequenceMirror.Replaying)
+		{
+			__result = SequenceMirror.MapReplayReference(__result) as GameObject;
+			return;
+		}
 		LocalSession active = LocalSession.Active;
 		PlayerSlot playerSlot = active?.Context.Current;
 		if (active != null && playerSlot != null && playerSlot.Index != 0 && (bool)__result)
@@ -10526,6 +10531,11 @@ internal sealed class NativeHooks : IDisposable
 
 	private static void ObjectPostfix(ref UnityEngine.Object __result)
 	{
+		if (SequenceMirror.Replaying)
+		{
+			__result = SequenceMirror.MapReplayReference(__result);
+			return;
+		}
 		LocalSession active = LocalSession.Active;
 		PlayerSlot playerSlot = active?.Context.Current;
 		if (active != null && playerSlot != null && playerSlot.Index != 0 && (bool)__result)
